@@ -31,10 +31,10 @@ function perfTotal() {
 }
 // The current measurement: kept here (the bundle's own copy) and on the global object under a registered symbol, so a
 // test or a second copy of this module reads the same one.
-let current$3;
+let current$4;
 function store$4() {
-    if (current$3)
-        return current$3;
+    if (current$4)
+        return current$4;
     try {
         return globalThis[KEY$4];
     }
@@ -55,7 +55,7 @@ function longTaskInWindow(start, duration, loadAt, windowMs = LOAD_WINDOW_MS) {
 // The bundle started. A reload of the plugin starts a new measurement.
 function markModuleStart(now = clock$2()) {
     const value = { loadAt: now, steps: {}, deferred: {}, perfAtLoad: perfTotal(), longTasks: [], observing: false };
-    current$3 = value;
+    current$4 = value;
     try {
         globalThis[KEY$4] = value;
     }
@@ -1514,7 +1514,7 @@ const localStore$1 = () => { try {
 catch {
     return undefined;
 } };
-function read$8(storage) {
+function read$9(storage) {
     try {
         const text = storage?.getItem(TOUR_RUNNING_KEY);
         if (!text)
@@ -1539,7 +1539,7 @@ function markTourRunning(now, storage = localStore$1()) {
     return memory$1;
 }
 function beatTour(now, storage = localStore$1()) {
-    const flag = memory$1 ?? read$8(storage);
+    const flag = memory$1 ?? read$9(storage);
     if (!flag)
         return;
     memory$1 = { since: flag.since, beat: now };
@@ -1558,7 +1558,7 @@ function tourRunning(now, storage = localStore$1()) {
         return true;
     if (memory$1)
         memory$1 = undefined;
-    const stored = read$8(storage);
+    const stored = read$9(storage);
     if (flagFresh(stored, now))
         return true;
     if (stored) {
@@ -2299,6 +2299,10 @@ function parseLivingTimings(raw) {
     });
 }
 const sec = (ms) => `${Math.round(ms / 100) / 10} s`;
+// 3.5.8 (item 6): what the user does to get each record (kept equal to core3508.ts COLD_START_DO / WAKE_DO by a test;
+// this file takes no imports).
+const LIVING_COLD_START_DO = "turn the PC off and on, then run the tour";
+const LIVING_WAKE_DO = "sleep the PC during a game, wake it, then run the tour";
 // One line for the tour (at most 200 characters): the last cold boot (Windows start to the boot frame, plus the tour's
 // boot frame to Home when it has it, against the baseline), the last mid-game wake (resume to the game in front), and
 // whether any Windows UI was seen during either.
@@ -2316,11 +2320,11 @@ function livingLine(records, bootFrameToHomeMs) {
         parts.push(`cold boot: ${bits.join(", ")}; ${ui(boot)}`);
     }
     else
-        parts.push("cold boot: no record");
+        parts.push(`cold boot: none recorded (${LIVING_COLD_START_DO})`); // 3.5.8 (item 6): what to do, not 'no record'
     if (wake)
         parts.push(`wake: ${wake.resumeToGameMs !== undefined ? `resume to game ${sec(wake.resumeToGameMs)}` : wake.outcome ?? "no game"} (no target); ${ui(wake)}`);
     else
-        parts.push("wake: no record");
+        parts.push(`wake: none recorded (${LIVING_WAKE_DO})`);
     return `Living room: ${parts.join(" | ")}`.slice(0, 200);
 }
 
@@ -3176,6 +3180,259 @@ function stripTitleVerdict(seen) {
     return { ok: true };
 }
 
+// Eternal Core 3.5.8: the regressions of Vonn's 3.5.7 tours (docs/eternal/CORE-UI.md, "3.5.8 fixes" and "Tour safety").
+// Evidence: work/tour357/a (UI tour), work/tour357/g (in-game tour), agent.log of 15 Dec (20:05-20:18 -05:00).
+//
+// Pure: no imports, no DOM types at run time; tests/core3508.test.mjs loads it alone.
+// ---- Tour safety: how the in-game pass ends ----
+// 15 Dec 20:17:06 (agent.log): the in-game pass ended with Red Dead Redemption running; the tour's own `finally` then put
+// Big Picture back on the route the run started from (/settings/core-health) with Navigation.Navigate. With the game in
+// front that route lands in the game overlay's window, whose Settings watch (coreInGame.ts createSettingsHandoff) handed
+// off: the overlay stepped back to the game and Big Picture was forced in front of the running game ("hand-off taken ...
+// Big Picture's /settings/core-health in front", 20:17:07). Vonn could not exit Steam or the game and restarted the PC;
+// Decky went NotLoaded at 20:18:24. The 3.5.5 pass ended the same way on 14 Dec 02:04:13 (/settings), followed by 90 s of
+// Windows key presses and NotLoaded at 02:05:40. The 3.5.6 pass, which ended with Exit Game and no hand-off, did not.
+// So: the pass closes the game it launched itself through Steam's own Exit Game, waits until Steam says it has closed,
+// and Big Picture is put back only once no game runs. A game that did not close is left in front, untouched.
+// How long the pass waits for Steam to report the game closed after Exit Game.
+const INGAME_EXIT_WAIT_MS = 45000;
+const INGAME_EXIT_POLL_MS = 500;
+// What the tour's end may do. The in-game pass puts Big Picture's route, its Home page and the Decky panel back only with
+// no game running: with the game in front a navigation lands in the game overlay and hands Big Picture in front of the
+// game, so nothing is navigated and the menus are closed. The full tour runs in Big Picture itself (a game may run behind
+// it for the Core game settings page) and restores as before.
+function tourEndPlan3508(seen) {
+    const running = Number(seen.running) || 0;
+    if (seen.inGame && running > 0)
+        return { restore: false, line: `end: app ${running} still runs: Big Picture not navigated, the game stays in front` };
+    return { restore: true, line: "end: no game runs: Big Picture back where the run started" };
+}
+// The pass exits the game only when it launched that game itself and it is still the running game. Never a kill: Steam's
+// Exit Game, then the wait.
+async function exitTourGame3508(deps, launched, maxMs = INGAME_EXIT_WAIT_MS) {
+    const read = () => { try {
+        return Number(deps.running()) || 0;
+    }
+    catch {
+        return 0;
+    } };
+    const appid = Number(launched) || 0;
+    if (!(appid > 0))
+        return { outcome: "not-ours", waitedMs: 0 };
+    const now = read();
+    if (now === 0)
+        return { outcome: "already", waitedMs: 0 };
+    if (now !== appid)
+        return { outcome: "not-ours", waitedMs: 0 };
+    let taken = false;
+    try {
+        taken = deps.exit(appid) === true;
+    }
+    catch {
+        taken = false;
+    }
+    if (!taken)
+        return { outcome: "unavailable", waitedMs: 0 };
+    const start = deps.now();
+    for (;;) {
+        const waited = Math.max(0, deps.now() - start);
+        if (read() !== appid)
+            return { outcome: "exited", waitedMs: waited };
+        if (waited >= maxMs)
+            return { outcome: "timeout", waitedMs: waited };
+        await deps.wait(INGAME_EXIT_POLL_MS);
+    }
+}
+// The page's verdict. Only "exited" and "already" pass; anything else tells the user what to do, never "left running".
+function exitVerdict3508(seen, appid) {
+    const s = Math.round((seen?.waitedMs ?? 0) / 100) / 10;
+    switch (seen?.outcome) {
+        case "exited": return { failure: null, warning: `the game (app ${appid}) exited through Steam's Exit Game after ${s} s` };
+        case "already": return { failure: null, warning: `the game (app ${appid}) had already closed` };
+        case "not-ours": return { failure: null, warning: "another game is running (not the one this pass started): left as it is; exit it from the Steam menu" };
+        case "unavailable": return { failure: `Steam's Exit Game could not be called: the game (app ${appid}) still runs; open the Steam menu and choose Exit game`, warning: null };
+        case "timeout": return { failure: `the game (app ${appid}) still runs ${s} s after Steam's Exit Game: open the Steam menu and choose Exit game`, warning: null };
+        default: return { failure: `the game (app ${appid}) was not exited: open the Steam menu and choose Exit game`, warning: null };
+    }
+}
+// ---- Tour safety: the overlay's Settings hand-off ----
+// A Settings route in a game overlay is handed to Big Picture only when the user chose it. While the UI Tour runs, the
+// route can only be the tour's own navigation, so it is held: the overlay steps back to the game and Big Picture stays
+// behind it. Answers why the hand-off is held, or undefined when it may run.
+function handoffHeld3508(seen) {
+    return seen.tourRunning ? "the UI Tour is running (its navigation, not the user's choice)" : undefined;
+}
+// ---- Item 2: the in-game crimson swatch read (0,0,0) ----
+// 15 Dec 20:16 (work/tour357/g, 07-ingame-hdr-crimson.jpg): the capture holds the overlay's Steam menu (its rows are in
+// the picture), but no swatch. showSwatch took the first MainMenu_ document, MainMenu_uid2, which is Big Picture's own menu
+// window behind the game (the lowest popup id, core3504.ts menuDocRoles), not the overlay's MainMenu_uid13 (focused). The
+// swatch was drawn in a window nobody sees, and the probe measured the black under the menu. The overlay is not left out of
+// the capture: only Core's performance overlay (the agent's HUD) is, by WDA_EXCLUDEFROMCAPTURE.
+// The swatch's document: the game overlay's menu window (a MainMenu_ document that is not Big Picture's, the one with the
+// lowest popup id when two or more ids exist), the focused one first, then the newest; else the overlay's SP Overlay
+// window. -1 when there is none (never Big Picture's own menu while an overlay's id is there; a single menu window is
+// taken as it was in 3.5.7).
+const POPUP_UID_3508 = /_uid(\d+)$/;
+function swatchDocIndex3508(docs) {
+    const list = Array.isArray(docs) ? docs : [];
+    const uid = (title) => { const match = POPUP_UID_3508.exec(String(title ?? "")); return match ? Number(match[1]) : undefined; };
+    const ids = new Set();
+    for (const doc of list) {
+        const id = uid(doc?.title);
+        if (id !== undefined)
+            ids.add(id);
+    }
+    const big = ids.size >= 2 ? Math.min(...ids) : undefined;
+    let best = -1, bestScore = -1, bestUid = -1;
+    list.forEach((doc, index) => {
+        const title = String(doc?.title ?? "");
+        if (!/^MainMenu(?:_|$)/.test(title))
+            return;
+        const id = uid(title);
+        if (ids.size >= 2 && (id === undefined || id === big))
+            return;
+        const score = doc?.focused ? 1 : 0;
+        if (score > bestScore || (score === bestScore && (id ?? -1) > bestUid)) {
+            best = index;
+            bestScore = score;
+            bestUid = id ?? -1;
+        }
+    });
+    if (best >= 0)
+        return best;
+    return list.findIndex(doc => /^SP Overlay/.test(String(doc?.title ?? "")));
+}
+function menuScrollerIndex3508(chain) {
+    const list = Array.isArray(chain) ? chain : [];
+    return list.findIndex(item => !!item && String(item.overflowY ?? "") !== "visible" && String(item.overflowY ?? "") !== ""
+        && (Number(item.scrollHeight) || 0) > (Number(item.clientHeight) || 0) + 1);
+}
+// How far the scroller moves so the row shows whole with `margin` px to spare (positive: down); 0 when it already shows.
+const MENU_SCROLL_MARGIN_PX = 12;
+function menuScrollDelta3508(row, view, margin = MENU_SCROLL_MARGIN_PX) {
+    const top = Number(row?.top), bottom = Number(row?.bottom), vTop = Number(view?.top), vBottom = Number(view?.bottom);
+    if (![top, bottom, vTop, vBottom].every(Number.isFinite) || !(bottom > top) || !(vBottom > vTop))
+        return 0;
+    if (bottom - top > vBottom - vTop - 2 * margin)
+        return Math.round(top - vTop - margin);
+    if (bottom > vBottom - margin)
+        return Math.round(bottom - (vBottom - margin));
+    if (top < vTop + margin)
+        return Math.round(top - (vTop + margin));
+    return 0;
+}
+// The walk's fold check: a row that started below the scroller's visible part was reached, so the scroller must have
+// moved. 3.5.7's line "every row stayed on screen without scrolling" passed on a list that never moved.
+function foldVerdict3508(seen) {
+    if (!seen.overflow || !(seen.reachedBelowFold > 0))
+        return null;
+    if (Math.abs(Number(seen.scrolled) || 0) >= 1)
+        return null;
+    return `${seen.reachedBelowFold} row(s) started below the fold and were focused, but the list never scrolled`;
+}
+// ---- In-game bug 1: Walkthrough on a blank starfield ----
+// The in-game Walkthrough hands off to Big Picture's browser (core3501InGame.ts createWebHandoff: the overlay back to the
+// game, Big Picture in front, then Navigation.NavigateToExternalWeb). Vonn on RDR: the browser's toolbar and the MENU hint
+// showed for 1-2 s, then Big Picture fell back to an empty starfield with nothing to press. Big Picture's window with the
+// page lost the front to the running game's helpers or the game itself, which Core had restyled (CORE-UI.md "Tour
+// safety"), or the browser view was closed: the agent.log of that test is not in the evidence, so which one is not proven.
+// Whatever ends the page, Core now watches it: a spinner from the hand-off until the browser route has held for
+// WEB_LOADED_MS with Big Picture in front, then nothing; if the route never arrives within WEB_FALLBACK_MS, or the page
+// goes away within WEB_WATCH_MS of opening (a route that is not the browser, or Big Picture losing the front while it is
+// on screen), Core's own "Couldn't open the walkthrough" with Back. B always closes it.
+const WEB_LOADED_MS = 1500;
+const WEB_FALLBACK_MS = 12000;
+const WEB_WATCH_MS = 20000;
+const WEB_POLL_MS = 250;
+const isBrowserRoute3508 = (route) => /^\/(?:externalweb|steamweb)(?:\/|$)/.test(String(route ?? ""));
+// One look: what the watch shows now. `browserSince`: when the browser route was first seen (with Big Picture in front)
+// in this hand-off; `loadedAt`: when the spinner was taken down.
+function webWatchStep3508(seen) {
+    const t = Number(seen.elapsedMs) || 0;
+    const browser = isBrowserRoute3508(seen.route) && seen.front;
+    if (seen.loadedAt !== undefined) {
+        if (!browser)
+            return "fallback";
+        return t >= WEB_WATCH_MS ? "done" : "loaded";
+    }
+    if (browser && seen.browserSince !== undefined && t - seen.browserSince >= WEB_LOADED_MS)
+        return "loaded";
+    if (t >= WEB_FALLBACK_MS)
+        return "fallback";
+    return "spinner";
+}
+const WEB_WORDS = {
+    en: { opening: "Opening the walkthrough", failed: "Couldn't open the walkthrough", hint: "The page did not load. Your game is still running.", back: "Back" },
+    it: { opening: "Apertura della guida", failed: "Impossibile aprire la guida", hint: "La pagina non si è caricata. Il gioco è ancora in esecuzione.", back: "Indietro" },
+    es: { opening: "Abriendo la guía", failed: "No se pudo abrir la guía", hint: "La página no se cargó. Tu juego sigue en marcha.", back: "Atrás" },
+    fr: { opening: "Ouverture de la soluce", failed: "Impossible d'ouvrir la soluce", hint: "La page ne s'est pas chargée. Votre jeu tourne toujours.", back: "Retour" },
+    de: { opening: "Komplettlösung wird geöffnet", failed: "Komplettlösung konnte nicht geöffnet werden", hint: "Die Seite wurde nicht geladen. Dein Spiel läuft weiter.", back: "Zurück" },
+    pt: { opening: "A abrir o guia", failed: "Não foi possível abrir o guia", hint: "A página não carregou. O teu jogo continua a correr.", back: "Voltar" },
+    ja: { opening: "攻略を開いています", failed: "攻略を開けませんでした", hint: "ページを読み込めませんでした。ゲームは実行中です。", back: "戻る" },
+    ko: { opening: "공략을 여는 중", failed: "공략을 열 수 없습니다", hint: "페이지를 불러오지 못했습니다. 게임은 계속 실행 중입니다.", back: "뒤로" },
+    zh: { opening: "正在打开攻略", failed: "无法打开攻略", hint: "页面未能加载。游戏仍在运行。", back: "返回" },
+    ru: { opening: "Открываем прохождение", failed: "Не удалось открыть прохождение", hint: "Страница не загрузилась. Игра всё ещё запущена.", back: "Назад" },
+    uk: { opening: "Відкриваємо проходження", failed: "Не вдалося відкрити проходження", hint: "Сторінка не завантажилася. Гра й далі запущена.", back: "Назад" },
+    hi: { opening: "वॉकथ्रू खुल रहा है", failed: "वॉकथ्रू नहीं खुल सका", hint: "पेज लोड नहीं हुआ। आपका गेम अब भी चल रहा है।", back: "वापस" },
+};
+function webWords3508(locale) {
+    const code = String(locale ?? "en").toLowerCase().slice(0, 2);
+    return WEB_WORDS[code] ?? WEB_WORDS.en;
+}
+// The tour's live Walkthrough page: the watch's outcome. "loaded" passes here; the backend then checks the capture is
+// not a blank screen (ui_tour.py walkthrough_page). Anything else fails with what was seen.
+const INGAME_WALKTHROUGH_KEY_3508 = "ingame-walkthrough";
+function walkthroughLiveVerdict3508(seen) {
+    if (!seen)
+        return { failure: "the Walkthrough could not be started", line: "Walkthrough: not started" };
+    const line = `Walkthrough page ${seen.state} after ${Math.round(Number(seen.ms) || 0)} ms (route ${String(seen.route ?? "").slice(0, 40) || "?"})`;
+    if (seen.state === "loaded")
+        return { failure: null, line };
+    if (seen.state === "fallback")
+        return { failure: `${line}: the page never held, Core's fallback showed`, line };
+    return { failure: `${line}: no page and no fallback`, line };
+}
+// ---- Item 4: the style A/B averages were empty ----
+// The page's warning was `${verdict}; ${averages}` and ui_tour.py kept the first 200 characters of every warning: the
+// 3.5.7 verdict ran to 180, so the line ended "style A/B averages: " (exactly 200). The averages now come first, and the
+// backend keeps up to 600 characters.
+const STYLE_AB_WARNING_MAX = 600;
+function styleAbWarning3508(averages, verdict) {
+    return `${String(averages ?? "")}; ${String(verdict ?? "")}`.slice(0, STYLE_AB_WARNING_MAX);
+}
+// ---- Item 6: "no record" on the Living room and power-on lines ----
+// 15 Dec: the agent started at 20:05:08 with Windows up for 42 h (agent.log "uptimeMs=152455203", the 3.5.7 update's
+// restart), so there was no cold boot to time, and the PC's last wake (19:59:07) came with no game noted before the
+// sleep, under the 3.5.6 agent that did not record wakes yet. Both records are written and read as designed
+// (LivingTimings.cs: a cold boot only within 10 min of Windows' start; a wake only with a game noted). The lines now say
+// what the user does to get one.
+const COLD_START_DO = "turn the PC off and on, then run the tour";
+function coldStartWhy3508(why, part) {
+    if (!why)
+        return why;
+    if (/no boot cue/i.test(why))
+        return part === "boot" ? "no cold start this session" : `no cold start (${COLD_START_DO})`;
+    if (/fast startup/i.test(why))
+        return `fast startup, not a cold start (${COLD_START_DO}, or choose Restart)`;
+    return why;
+}
+// ---- The SoulCalibur III freeze (15 Dec 20:59:55): nothing in the game's overlay once Exit Game is chosen ----
+// After Exit Game, Core's in-game loop kept measuring, hooking and re-installing its sheet into the overlay's windows of the
+// game that was closing (agent.log 20:59:56: "overlay opened (Steam menu) ... Core installed into ..."), and Steam then
+// stopped answering. Whether that work is why is not proven (Steam's own logs of that minute are not in the evidence), but
+// nothing Core does in those windows is needed once the user chose Exit Game: for EXIT_QUIET_MS after it, while the same
+// game is still the running one, the in-game loop does nothing. The key is set by index.tsx's exitChosen.
+const EXIT_CHOSEN_KEY_3508 = Symbol.for("core.inGame.exitChosen3508");
+const EXIT_QUIET_MS = 20000;
+function exitQuiet3508(seen) {
+    const at = Number(seen.exitAt);
+    if (!Number.isFinite(at) || !(seen.app > 0))
+        return false;
+    if (seen.exitApp !== undefined && seen.exitApp > 0 && seen.exitApp !== seen.app)
+        return false;
+    return seen.now >= at && seen.now - at < EXIT_QUIET_MS;
+}
+
 // Eternal Core 3.5.2, milestone 1 (docs/eternal/MARK-V-PLAN.md; QUEUE-3.4.15 BF1, BE2; the Media step; the baseline).
 //
 // Evidence: the 3.5.1 tours (/home/claude/work/tour351/a and /g: index.json, 38-media.jpg, 79/80/81-steam-menu*.jpg,
@@ -3214,7 +3471,7 @@ function stripTitleVerdict(seen) {
 //   BASELINE_MISSING.
 //
 // Pure apart from the DOM it is handed; no imports but the pure quick-scroll helper (and one type, 3.5.3).
-const read$7 = (run, fallback) => { try {
+const read$8 = (run, fallback) => { try {
     const value = run();
     return value === undefined ? fallback : value;
 }
@@ -3225,12 +3482,12 @@ catch {
 // The element a gamepad press was dispatched on (Steam dispatches vgp_onbuttondown on its focused element), when it is
 // an element of the document other than its body or root; else undefined (the caller falls back to the document's focus).
 function eventFocus(doc, event) {
-    const target = read$7(() => event?.target, undefined);
-    if (!target || read$7(() => target.nodeType, 0) !== 1)
+    const target = read$8(() => event?.target, undefined);
+    if (!target || read$8(() => target.nodeType, 0) !== 1)
         return undefined;
-    if (target === read$7(() => doc?.body, null) || target === read$7(() => doc?.documentElement, null))
+    if (target === read$8(() => doc?.body, null) || target === read$8(() => doc?.documentElement, null))
         return undefined;
-    if (read$7(() => target.isConnected, true) === false)
+    if (read$8(() => target.isConnected, true) === false)
         return undefined;
     return target;
 }
@@ -3254,12 +3511,12 @@ function menuFollowDelta(row, menu, viewHeight, pad = MENU_FOLLOW_PAD) {
 function followSteamMenu(menu, itemSelector, note) {
     if (!menu?.addEventListener)
         return () => { };
-    const view = read$7(() => menu.ownerDocument?.defaultView, undefined);
+    const view = read$8(() => menu.ownerDocument?.defaultView, undefined);
     const follow = (target) => {
         try {
             if (!target || target === menu || !menu.contains?.(target))
                 return;
-            const row = (itemSelector ? read$7(() => target.closest?.(itemSelector), null) : null) ?? target;
+            const row = (itemSelector ? read$8(() => target.closest?.(itemSelector), null) : null) ?? target;
             if (!row?.getBoundingClientRect || row === menu || !menu.contains(row))
                 return;
             const height = Number(view?.innerHeight) || 0;
@@ -3286,7 +3543,7 @@ function followSteamMenu(menu, itemSelector, note) {
             observer = new Observer((records) => {
                 for (const record of records) {
                     const target = record?.target;
-                    if (read$7(() => target.classList?.contains?.("gpfocus"), false)) {
+                    if (read$8(() => target.classList?.contains?.("gpfocus"), false)) {
                         follow(target);
                         break;
                     }
@@ -3321,33 +3578,38 @@ function ensureMenuFollow(menu, itemSelector) {
     return true;
 }
 const MENU_WALK_STEP_MS = 220;
-const box = (node) => read$7(() => { const r = node.getBoundingClientRect(); return r && r.height > 0 ? { top: r.top, bottom: r.bottom } : undefined; }, undefined);
+const box = (node) => read$8(() => { const r = node.getBoundingClientRect(); return r && r.height > 0 ? { top: r.top, bottom: r.bottom } : undefined; }, undefined);
 // Presses Down from the first row to the last (at most rows - 1 presses), measuring each focused row against the part of
 // the menu on screen. Stops early when a press does not move forward (stuck, or sent back up).
 async function walkMenuDown(io, stepMs = MENU_WALK_STEP_MS) {
-    const items = read$7(() => io.items(), []).filter(item => !!box(item));
-    const start = read$7(() => io.scroll(), { top: 0, overflow: false });
+    const items = read$8(() => io.items(), []).filter(item => !!box(item));
+    const start = read$8(() => io.scroll(), { top: 0, overflow: false });
     if (items.length < 2)
         return { result: "no menu", rows: items.length, steps: [], scrolled: 0, overflow: start.overflow };
-    const indexOf = (node) => node ? items.findIndex(item => item === node || read$7(() => item.contains(node), false) || read$7(() => node.contains(item), false)) : -1;
-    if (indexOf(read$7(() => io.focused(), undefined)) !== 0 && io.focusFirst) {
+    const indexOf = (node) => node ? items.findIndex(item => item === node || read$8(() => item.contains(node), false) || read$8(() => node.contains(item), false)) : -1;
+    if (indexOf(read$8(() => io.focused(), undefined)) !== 0 && io.focusFirst) {
         try {
             io.focusFirst(items[0]);
         }
         catch { /* From where it is. */ }
         await io.wait(stepMs);
     }
+    // 3.5.8 (the fold check): where each row starts before any press, against the visible part then.
+    const fold = read$8(() => io.area(), undefined);
+    const startBottoms = items.map(item => box(item)?.bottom ?? NaN);
+    const below = (index) => !!fold && Number.isFinite(fold.bottom) && Number.isFinite(startBottoms[index]) && startBottoms[index] > fold.bottom + MENU_WALK_SLACK_PX;
+    let belowFold = 0;
     const steps = [];
     // 3.5.4: the rows are read again after every press (a menu that draws its rows again, the overlay's rail opening from
     // 56 to 240 px, hands over new elements: 3.5.3 compared against the first read and called a fresh row "outside"), by
     // position; and a press whose focus is not on a row yet gets one more step before it counts as lost.
     let rows = items;
-    const fresh = () => { const again = read$7(() => io.items(), []).filter(item => !!box(item)); if (again.length === rows.length)
+    const fresh = () => { const again = read$8(() => io.items(), []).filter(item => !!box(item)); if (again.length === rows.length)
         rows = again; };
-    const at = (node) => node ? rows.findIndex(item => item === node || read$7(() => item.contains(node), false) || read$7(() => node.contains(item), false)) : -1;
+    const at = (node) => node ? rows.findIndex(item => item === node || read$8(() => item.contains(node), false) || read$8(() => node.contains(item), false)) : -1;
     for (let n = 0; n < items.length - 1; n++) {
         fresh();
-        const before = read$7(() => io.focused(), undefined);
+        const before = read$8(() => io.focused(), undefined);
         const from = at(before);
         try {
             io.press(before ?? rows[Math.max(0, from)]);
@@ -3357,22 +3619,24 @@ async function walkMenuDown(io, stepMs = MENU_WALK_STEP_MS) {
         }
         await io.wait(stepMs);
         fresh();
-        let now = read$7(() => io.focused(), undefined), to = at(now);
+        let now = read$8(() => io.focused(), undefined), to = at(now);
         if (to < 0) {
             await io.wait(stepMs);
             fresh();
-            now = read$7(() => io.focused(), undefined);
+            now = read$8(() => io.focused(), undefined);
             to = at(now);
         }
         const row = box(to >= 0 ? rows[to] : now) ?? { top: NaN, bottom: NaN };
-        const area = read$7(() => io.area(), undefined) ?? { top: NaN, bottom: NaN };
-        const where = to < 0 ? read$7(() => io.elsewhere?.(), undefined) : undefined;
-        steps.push({ from, to, label: read$7(() => io.label?.(now) ?? "", "").slice(0, 32), top: Math.round(row.top), bottom: Math.round(row.bottom), areaTop: Math.round(area.top), areaBottom: Math.round(area.bottom), ...(where ? { where } : {}) });
+        const area = read$8(() => io.area(), undefined) ?? { top: NaN, bottom: NaN };
+        const where = to < 0 ? read$8(() => io.elsewhere?.(), undefined) : undefined;
+        steps.push({ from, to, label: read$8(() => io.label?.(now) ?? "", "").slice(0, 32), top: Math.round(row.top), bottom: Math.round(row.bottom), areaTop: Math.round(area.top), areaBottom: Math.round(area.bottom), ...(where ? { where } : {}) });
+        if (to >= 0 && to < startBottoms.length && below(to))
+            belowFold++;
         if (to === items.length - 1 || to <= from)
             break;
     }
-    const end = read$7(() => io.scroll(), start);
-    return { result: "walked", rows: items.length, steps, scrolled: Math.round(end.top - start.top), overflow: start.overflow || end.overflow };
+    const end = read$8(() => io.scroll(), start);
+    return { result: "walked", rows: items.length, steps, scrolled: Math.round(end.top - start.top), overflow: start.overflow || end.overflow, belowFold };
 }
 // The walk's verdict: a failure for a focused row (partly) off the menu's part on screen, a press that sent the focus back
 // up before the last row, a press that did not move it, or a walk that never reached the last row; else a line.
@@ -3403,25 +3667,29 @@ function menuWalkVerdict(walk, where) {
     const last = walk.steps[walk.steps.length - 1];
     if (!problems.length && (!last || last.to !== walk.rows - 1))
         problems.push(`the walk did not reach the last row (${last ? last.to + 1 : 0} of ${walk.rows})`);
+    // 3.5.8: rows that started below the fold were reached, so the list must have scrolled.
+    const fold = foldVerdict3508({ overflow: walk.overflow, scrolled: walk.scrolled, reachedBelowFold: Number(walk.belowFold) || 0 });
+    if (fold)
+        problems.push(fold);
     // 3.5.3 (the 3.5.2 tour's "the menu scrolls (moved 0 px)"): a menu box taller than its content area while every row
     // stays on screen needs no scroll; the line says so instead of reading like a stuck scroll.
-    const scrollWords = !walk.overflow ? "the menu fits its window" : walk.scrolled ? `the menu scrolled ${walk.scrolled} px to keep the focus on screen` : "every row stayed on screen without scrolling";
+    const scrollWords = !walk.overflow ? "the menu fits its window" : walk.scrolled ? `the menu scrolled ${walk.scrolled} px to keep the focus on screen` : walk.belowFold ? "rows below the fold, the list never scrolled" : "every row stayed on screen without scrolling (no row started below the fold)";
     const line = `${where}: Down through ${walk.rows} rows, ${walk.steps.length} presses; ${scrollWords}`;
     return { failure: problems.length ? `${where}: ${problems.slice(0, 2).join("; ")}` : null, line };
 }
 // ---- BE2: the wrapped list owner rendered at once ----
 const RERENDER_PROP = "__coreRerender3502";
-const isMemo$1 = (type) => read$7(() => type?.$$typeof === Symbol.for("react.memo"), false);
-const isClass = (type) => read$7(() => !!type?.prototype?.isReactComponent, false);
+const isMemo$1 = (type) => read$8(() => type?.$$typeof === Symbol.for("react.memo"), false);
+const isClass = (type) => read$8(() => !!type?.prototype?.isReactComponent, false);
 // A function or memo component's fiber gets props that compare unequal (a counter key added to what React compares the
 // next props with), so a memo between the owner and the class above it cannot skip the render. Host and class fibers are
 // left alone (their props reach the DOM or lifecycle methods).
 function bust(fiber) {
-    for (const node of [fiber, read$7(() => fiber?.alternate, undefined)]) {
-        const type = read$7(() => node?.type, undefined), element = read$7(() => node?.elementType, undefined);
+    for (const node of [fiber, read$8(() => fiber?.alternate, undefined)]) {
+        const type = read$8(() => node?.type, undefined), element = read$8(() => node?.elementType, undefined);
         if (!node || isClass(type) || !(typeof type === "function" || isMemo$1(element) || isMemo$1(type)))
             continue;
-        const props = read$7(() => node.memoizedProps, undefined);
+        const props = read$8(() => node.memoizedProps, undefined);
         if (!props || typeof props !== "object")
             continue;
         try {
@@ -3435,9 +3703,9 @@ function bust(fiber) {
 // the wrapper then takes effect on Steam's next render of the list).
 function rerenderOwner(owner, depth = 40) {
     const path = [owner];
-    for (let fiber = read$7(() => owner?.return, undefined), level = 0; fiber && level < depth; fiber = read$7(() => fiber.return, undefined), level++) {
-        const instance = read$7(() => fiber.stateNode, undefined);
-        if (instance && typeof instance.forceUpdate === "function" && isClass(read$7(() => fiber.type, undefined))) {
+    for (let fiber = read$8(() => owner?.return, undefined), level = 0; fiber && level < depth; fiber = read$8(() => fiber.return, undefined), level++) {
+        const instance = read$8(() => fiber.stateNode, undefined);
+        if (instance && typeof instance.forceUpdate === "function" && isClass(read$8(() => fiber.type, undefined))) {
             for (const node of path)
                 bust(node);
             try {
@@ -3471,7 +3739,7 @@ function shownTiles(root, selector, viewHeight, viewWidth, limit = 400) {
     }
     let shown = 0;
     for (const node of found) {
-        const r = read$7(() => node.getBoundingClientRect(), undefined);
+        const r = read$8(() => node.getBoundingClientRect(), undefined);
         if (!r || !(r.width > 0) || !(r.height > 0))
             continue;
         if ((viewHeight > 0 && (r.bottom <= 0 || r.top >= viewHeight)) || (viewWidth > 0 && (r.right <= 0 || r.left >= viewWidth)))
@@ -3506,8 +3774,8 @@ const BOOT_CUE_KEY = Symbol.for("core.baseline.bootCue");
 // without it the hand-off is when the plugin first read it (its own load came 3.8 s after the agent's on 13 Dec).
 function noteBootCue(host, cue, now = Date.now()) {
     if (!host || !cue || cue.kind !== "boot")
-        return read$7(() => host?.[BOOT_CUE_KEY], undefined);
-    const kept = read$7(() => host[BOOT_CUE_KEY], undefined) ?? {};
+        return read$8(() => host?.[BOOT_CUE_KEY], undefined);
+    const kept = read$8(() => host[BOOT_CUE_KEY], undefined) ?? {};
     if (!Number.isFinite(kept.cueAt))
         kept.cueAt = now - Math.max(0, Number(cue.ageMs) || 0);
     if (cue.state === "handedOff" && !Number.isFinite(kept.handedOffAt)) {
@@ -3573,10 +3841,11 @@ const seconds = (ms) => `${Math.round(ms / 100) / 10} s`;
 // The one baseline line (the tour's "baseline" page in index.json, and the tour panel), at most 200 characters (a page's
 // line is kept to that). Boot: the agent's boot frame to Core's Home, with the hand-off to Big Picture; Home: Library to
 // Core's Home drawn; Quick Access: closed to its panel drawn (medians); what was not measured is named.
-const BASELINE_LINE_MAX = 200;
+// 3.5.8: 300 (the backend keeps 600; the cold-start hint did not fit in 200).
+const BASELINE_LINE_MAX = 300;
 function baselineLine(b) {
     const parts = [];
-    parts.push(Number.isFinite(b.bootToHomeMs) ? `boot to Home ${seconds(b.bootToHomeMs)}${Number.isFinite(b.handOffMs) ? ` (hand-off ${seconds(b.handOffMs)})` : ""}` : `boot: ${b.bootWhy || "not measured"}`);
+    parts.push(Number.isFinite(b.bootToHomeMs) ? `boot to Home ${seconds(b.bootToHomeMs)}${Number.isFinite(b.handOffMs) ? ` (hand-off ${seconds(b.handOffMs)})` : ""}` : `boot: ${coldStartWhy3508(b.bootWhy, "boot") || "not measured"}`);
     parts.push(Number.isFinite(b.homeMs) ? `Home ${Math.round(b.homeMs)} ms` : "Home: not measured");
     parts.push(Number.isFinite(b.qamMs) ? `Quick Access ${Math.round(b.qamMs)} ms` : "Quick Access: not measured");
     parts.push(Number.isFinite(b.longTasks) ? `Library ${b.longTasks} long tasks (${Math.round(b.longTaskMs ?? 0)} ms)` : "Library: not measured");
@@ -3584,7 +3853,7 @@ function baselineLine(b) {
     if (Number.isFinite(b.powerOnMs))
         parts.push(`power-on ${seconds(b.powerOnMs)}`);
     else if (b.powerOnWhy)
-        parts.push(`power-on: ${b.powerOnWhy}`);
+        parts.push(`power-on: ${coldStartWhy3508(b.powerOnWhy, "power-on")}`);
     else
         missing.push(BASELINE_MISSING[0]);
     if (Number.isFinite(b.updateBytes))
@@ -3617,13 +3886,13 @@ const PERF_OVERLAY_LOOK = { fill: "rgba(11,13,18,0.94)", border: "rgba(255,255,2
 const PERF_SKIP_TITLE = /^(?:MainMenu_|QuickAccess_|notificationtoasts_|Menu$)/;
 const PERF_NAME = /perf(?:ormance)?[_-]?(?:monitor|overlay|stats|counter)|fps[_-]?counter|framerate[_-]?(?:counter|overlay)/i;
 const PERF_TEXT = /^\s*\d{1,3}(?:[.,]\d)?\s*FPS\s*$|^\s*FPS\s*:?\s*\d{1,3}\s*$/i;
-const nameOf$3 = (node) => `${read$7(() => String(node.className?.baseVal ?? node.className ?? ""), "")} ${read$7(() => String(node.id ?? ""), "")}`;
+const nameOf$3 = (node) => `${read$8(() => String(node.className?.baseVal ?? node.className ?? ""), "")} ${read$8(() => String(node.id ?? ""), "")}`;
 // The monitor's root elements in `doc`: an element named for it (class or id), else the box around an "NN FPS" leaf,
 // grown while it stays a corner box (under half the window's width and 60 % of its height). Core's own parts never count.
 function findPerfOverlay(doc, limit = 4000) {
-    if (PERF_SKIP_TITLE.test(read$7(() => String(doc?.title ?? ""), "")))
+    if (PERF_SKIP_TITLE.test(read$8(() => String(doc?.title ?? ""), "")))
         return [];
-    const view = read$7(() => doc.defaultView, undefined);
+    const view = read$8(() => doc.defaultView, undefined);
     const width = Number(view?.innerWidth) || 0, height = Number(view?.innerHeight) || 0;
     let all = [];
     try {
@@ -3632,20 +3901,20 @@ function findPerfOverlay(doc, limit = 4000) {
     catch {
         all = [];
     }
-    const own = (node) => read$7(() => !!node.closest?.("[data-core-ui-chrome],[data-core-ui-host],.ph-controls,[data-core-quick-panel]"), false);
-    const corner = (node) => read$7(() => { const r = node.getBoundingClientRect(); return r.width > 0 && r.height > 0 && (!width || r.width < width * 0.5) && (!height || r.height < height * 0.6); }, false);
+    const own = (node) => read$8(() => !!node.closest?.("[data-core-ui-chrome],[data-core-ui-host],.ph-controls,[data-core-quick-panel]"), false);
+    const corner = (node) => read$8(() => { const r = node.getBoundingClientRect(); return r.width > 0 && r.height > 0 && (!width || r.width < width * 0.5) && (!height || r.height < height * 0.6); }, false);
     const roots = [];
-    const add = (node) => { if (node && !own(node) && !roots.some(root => root === node || read$7(() => root.contains(node), false)))
+    const add = (node) => { if (node && !own(node) && !roots.some(root => root === node || read$8(() => root.contains(node), false)))
         roots.push(node); };
     for (const node of all)
         if (PERF_NAME.test(nameOf$3(node)) && corner(node))
             add(node);
     if (!roots.length) {
         for (const node of all) {
-            if (read$7(() => node.children?.length, 0) > 0 || !PERF_TEXT.test(read$7(() => String(node.textContent ?? ""), "")))
+            if (read$8(() => node.children?.length, 0) > 0 || !PERF_TEXT.test(read$8(() => String(node.textContent ?? ""), "")))
                 continue;
             let box = node;
-            for (let up = read$7(() => node.parentElement, null), i = 0; up && up !== doc.body && i < 6 && corner(up); up = read$7(() => up.parentElement, null), i++)
+            for (let up = read$8(() => node.parentElement, null), i = 0; up && up !== doc.body && i < 6 && corner(up); up = read$8(() => up.parentElement, null), i++)
                 box = up;
             if (corner(box))
                 add(box);
@@ -3695,7 +3964,7 @@ function perfOverlayVerdict(seen) {
 }
 // The check on a document the pass marked (PERF_PROBE_ATTRIBUTE holds the verdict line as "ok|where|why").
 function checkPerfOverlay3502(doc) {
-    const probe = read$7(() => doc?.documentElement?.getAttribute?.(PERF_PROBE_ATTRIBUTE), null);
+    const probe = read$8(() => doc?.documentElement?.getAttribute?.(PERF_PROBE_ATTRIBUTE), null);
     if (!probe)
         return [];
     const [ok, where, why] = String(probe).split("|");
@@ -3703,7 +3972,7 @@ function checkPerfOverlay3502(doc) {
 }
 // Whether Core's look is on a marked element (its computed fill is Core's).
 function perfStyled(node) {
-    return read$7(() => { const style = node.ownerDocument.defaultView.getComputedStyle(node); return /rgba\(\s*11,\s*13,\s*18,\s*0\.94\s*\)/.test(String(style.backgroundColor)); }, false);
+    return read$8(() => { const style = node.ownerDocument.defaultView.getComputedStyle(node); return /rgba\(\s*11,\s*13,\s*18,\s*0\.94\s*\)/.test(String(style.backgroundColor)); }, false);
 }
 // ---- Item 6 (Vonn's TV, 13 Dec 17:03, Core 3.5.1, app 2668510): Settings from the Steam menu in a game froze Steam ----
 // agent.log 17:02:56-17:03:01.7: the game's list opened (the first open over that game), Settings was chosen at
@@ -3744,7 +4013,7 @@ function createHandoffGate(quietMs = HANDOFF_QUIET_MS) {
 // Runs `run` once no snapshot is in flight (polling every `stepMs`, at most `maxMs`); answers how long it waited.
 async function afterSnapshots(gate, run, wait, maxMs = HANDOFF_WAIT_MS, stepMs = 100) {
     let waited = 0;
-    while (read$7(() => gate.snapshotInFlight(), false) && waited < maxMs) {
+    while (read$8(() => gate.snapshotInFlight(), false) && waited < maxMs) {
         await wait(stepMs);
         waited += stepMs;
     }
@@ -3799,13 +4068,13 @@ const sharedSeen = () => {
         host.__coreBootSeen = new Set();
     return host.__coreBootSeen;
 };
-let current$2;
+let current$3;
 function previewBoot(doc, variant = "full") {
     if (!doc)
         return;
-    current$2?.stop();
-    current$2 = playBoot(variant, { doc });
-    void current$2.done.finally(() => { current$2 = undefined; });
+    current$3?.stop();
+    current$3 = playBoot(variant, { doc });
+    void current$3.done.finally(() => { current$3 = undefined; });
 }
 function installCoreBoot(deps) {
     const seen = deps.seen ?? sharedSeen();
@@ -3813,7 +4082,7 @@ function installCoreBoot(deps) {
     let latest;
     const every = deps.every ?? ((fn, ms) => { const timer = setInterval(fn, ms); return () => clearInterval(timer); });
     const check = async () => {
-        if (stopped || busy || current$2)
+        if (stopped || busy || current$3)
             return;
         busy = true;
         try {
@@ -3846,16 +4115,16 @@ function installCoreBoot(deps) {
                         handed = true;
                     if (next.state === "skipped") {
                         skipped = true;
-                        current$2?.skip();
+                        current$3?.skip();
                     }
                 }).catch(() => { }).finally(() => { polling = false; });
             }, 150) : () => { };
             // The agent's stars started when its cue did: the plugin's sky stands exactly where the agent's stands.
             const skyStart = Date.now() - Math.max(0, Number(latest.ageMs) || 0);
-            current$2 = playBoot(variant, { doc, reduced: latest.reducedMotion || undefined, ready: () => handed && !skipped, skyStart, log: deps.log });
-            const how = await current$2.done;
+            current$3 = playBoot(variant, { doc, reduced: latest.reducedMotion || undefined, ready: () => handed && !skipped, skyStart, log: deps.log });
+            const how = await current$3.done;
             stopPoll();
-            current$2 = undefined;
+            current$3 = undefined;
             deps.log?.(`[Core] Boot sequence ${how}`);
         }
         catch (error) {
@@ -3867,7 +4136,7 @@ function installCoreBoot(deps) {
     };
     void check();
     const stopEvery = every(() => void check(), 2000);
-    return () => { stopped = true; stopEvery(); current$2?.stop(); };
+    return () => { stopped = true; stopEvery(); current$3?.stop(); };
 }
 
 // Eternal Core 3.3.13: Core's diagnostic lines, kept for the Core UI snapshot.
@@ -6229,7 +6498,7 @@ const QAM_FOCUS_CHECK_MS = 450;
 // One Settings choice is one hand-off: a second push inside this window (Steam's paged dialog replacing /settings with
 // its first page) is the same choice.
 const HANDOFF_GUARD_MS = 1500;
-const read$6 = (run) => { try {
+const read$7 = (run) => { try {
     return run();
 }
 catch {
@@ -6250,21 +6519,21 @@ function bigPictureSettingsPath(path) {
 }
 // Steam's game overlay windows (the gamepad overlay of each running game), never Big Picture's own window.
 function overlayWindows(store) {
-    const list = read$6(() => store?.OverlayWindows);
+    const list = read$7(() => store?.OverlayWindows);
     if (!Array.isArray(list))
         return [];
-    return list.filter(win => read$6(() => win?.IsGamepadUIOverlayWindow?.()) === true).slice(0, 8);
+    return list.filter(win => read$7(() => win?.IsGamepadUIOverlayWindow?.()) === true).slice(0, 8);
 }
 // A history listener's location (history v4 hands the location, v5 an update holding it).
 function listenedPath(update, history) {
     const location = update && typeof update === "object" && update.location && typeof update.location === "object" ? update.location : update;
-    const path = read$6(() => location?.pathname) ?? read$6(() => history?.location?.pathname);
+    const path = read$7(() => location?.pathname) ?? read$7(() => history?.location?.pathname);
     return typeof path === "string" ? path : undefined;
 }
 // Watches one overlay window's router: a Settings route calls `onSettings`. Answers the undo, or undefined when the window
 // has no router Core can listen to.
 function watchOverlaySettings(instance, onSettings) {
-    const history = read$6(() => instance?.m_history);
+    const history = read$7(() => instance?.m_history);
     if (!history || typeof history.listen !== "function")
         return undefined;
     let stop;
@@ -6313,13 +6582,22 @@ function leaveOverlaySettings(instance) {
 function createSettingsHandoff(deps) {
     let busyUntil = -Infinity;
     return (path, instance) => {
-        const app = Number(read$6(() => deps.running()) ?? 0);
+        const app = Number(read$7(() => deps.running()) ?? 0);
         if (!(app > 0))
             return false;
-        const now = Number(read$6(() => deps.now()) ?? 0);
+        const now = Number(read$7(() => deps.now()) ?? 0);
         if (now < busyUntil)
             return false;
         busyUntil = now + HANDOFF_GUARD_MS;
+        const held = read$7(() => deps.held?.());
+        if (held) {
+            try {
+                deps.log(`${IN_GAME_LOG}: Settings route in the game overlay (${path}, app ${app}) held: ${held}; the overlay steps back to the game, Big Picture stays behind it`);
+            }
+            catch { /* Diagnostics only. */ }
+            deps.defer(() => { leaveOverlaySettings(instance); }, 0);
+            return true;
+        }
         const target = bigPictureSettingsPath(path);
         try {
             deps.log(`${IN_GAME_LOG}: Settings chosen in the game overlay (${path}, app ${app}); handing off to Big Picture`);
@@ -6345,7 +6623,7 @@ const QAM_WRAPPED = Symbol.for("core.inGame.qamContentFocus");
 function requestQamContentFocusOnOpen(menu, deps) {
     if (!menu || typeof menu.OpenSideMenu !== "function" || typeof menu.SetQuickAccessContentFocusRequested !== "function")
         return undefined;
-    if (read$6(() => menu[QAM_WRAPPED]))
+    if (read$7(() => menu[QAM_WRAPPED]))
         return undefined;
     const original = menu.OpenSideMenu;
     const own = Object.getOwnPropertyDescriptor(menu, "OpenSideMenu");
@@ -6353,7 +6631,7 @@ function requestQamContentFocusOnOpen(menu, deps) {
         return undefined;
     const wrapper = function (...args) {
         let asked = false;
-        if (this === menu && Number(args[0]) === QUICK_ACCESS_SIDE && read$6(() => menu.GetOpenSideMenu?.()) !== QUICK_ACCESS_SIDE) {
+        if (this === menu && Number(args[0]) === QUICK_ACCESS_SIDE && read$7(() => menu.GetOpenSideMenu?.()) !== QUICK_ACCESS_SIDE) {
             try {
                 menu.SetQuickAccessContentFocusRequested(true);
                 asked = true;
@@ -6364,13 +6642,13 @@ function requestQamContentFocusOnOpen(menu, deps) {
         }
         const result = original.apply(this, args);
         if (asked) {
-            const opened = read$6(() => menu.GetOpenSideMenu?.()) === QUICK_ACCESS_SIDE;
+            const opened = read$7(() => menu.GetOpenSideMenu?.()) === QUICK_ACCESS_SIDE;
             try {
                 deps.log(`${IN_GAME_LOG}: Quick Access opened in the game overlay; focus asked into the panel${opened ? "" : " (Steam kept it closed)"}`);
             }
             catch { /* Diagnostics only. */ }
             deps.schedule(() => { try {
-                if (read$6(() => menu.BQuickAccessContentFocusRequested?.()) === true)
+                if (read$7(() => menu.BQuickAccessContentFocusRequested?.()) === true)
                     menu.SetQuickAccessContentFocusRequested(false);
             }
             catch { /* Steam clears it on use. */ } }, QAM_CONTENT_FOCUS_MS);
@@ -6382,7 +6660,7 @@ function requestQamContentFocusOnOpen(menu, deps) {
             }
             if (opened && deps.where)
                 deps.schedule(() => {
-                    const where = read$6(() => deps.where());
+                    const where = read$7(() => deps.where());
                     try {
                         deps.log(`${IN_GAME_LOG}: Quick Access focus ${where === "panel" ? "entered the panel" : where === "tabs" ? "stayed on the tabs" : "not readable"}`);
                     }
@@ -6415,18 +6693,18 @@ function requestQamContentFocusOnOpen(menu, deps) {
 // the panel, or unknown.
 const QAM_TAB_SELECTOR = '[id^="quickaccess_tab_"]';
 function qamFocusWhere(doc) {
-    const active = read$6(() => doc?.activeElement);
-    if (!active || active === read$6(() => doc.body) || active === read$6(() => doc.documentElement))
+    const active = read$7(() => doc?.activeElement);
+    if (!active || active === read$7(() => doc.body) || active === read$7(() => doc.documentElement))
         return undefined;
-    if (read$6(() => active.closest?.(QAM_TAB_SELECTOR)))
+    if (read$7(() => active.closest?.(QAM_TAB_SELECTOR)))
         return "tabs";
-    return read$6(() => active.closest?.("#QuickAccess-Menu")) ? "panel" : undefined;
+    return read$7(() => active.closest?.("#QuickAccess-Menu")) ? "panel" : undefined;
 }
 // The overlay's Quick Access document: a QuickAccess_* window that holds the focus (Big Picture's own is not focused while
 // the overlay is).
 function focusedQuickAccessDocument(docs) {
     for (const doc of docs.slice(0, 48)) {
-        if (/^QuickAccess(?:_|$)/.test(String(read$6(() => doc?.title) ?? "")) && read$6(() => doc.hasFocus?.()) === true)
+        if (/^QuickAccess(?:_|$)/.test(String(read$7(() => doc?.title) ?? "")) && read$7(() => doc.hasFocus?.()) === true)
             return doc;
     }
     return undefined;
@@ -6436,7 +6714,7 @@ const IN_GAME_SCAN_MS = 1000;
 function installInGame(deps) {
     const undo = new Map();
     const scan = () => {
-        const live = overlayWindows(read$6(() => deps.store()));
+        const live = overlayWindows(read$7(() => deps.store()));
         for (const [win, stops] of undo)
             if (!live.includes(win)) {
                 for (const stop of stops) {
@@ -6454,7 +6732,7 @@ function installInGame(deps) {
             const settings = watchOverlaySettings(win, deps.onSettings);
             if (settings)
                 stops.push(settings);
-            const qam = requestQamContentFocusOnOpen(read$6(() => win.MenuStore), deps.qam);
+            const qam = requestQamContentFocusOnOpen(read$7(() => win.MenuStore), deps.qam);
             if (qam)
                 stops.push(qam);
             undo.set(win, stops);
@@ -6491,17 +6769,17 @@ function installInGame(deps) {
 const GAME_ITEM_KEYS = ["resume", "controller-settings", "details", "achievements", "guides", "notes", "recording", "exit"];
 const GAME_ENTRY_PREFIX = "core-game:";
 const SHORTCUT_APP_ID_MIN = 0x80000000;
-const read$5 = (run) => { try {
+const read$6 = (run) => { try {
     return run();
 }
 catch {
     return undefined;
 } };
 const isElement = (value) => !!value && typeof value === "object" && "props" in value && "type" in value;
-const keyOf = (value) => String(read$5(() => value?.key) ?? "");
+const keyOf = (value) => String(read$6(() => value?.key) ?? "");
 function isShortcutApp$1(app) {
-    const id = Number(read$5(() => app?.appid));
-    return (Number.isFinite(id) && id >= SHORTCUT_APP_ID_MIN) || read$5(() => app?.BIsShortcut?.()) === true;
+    const id = Number(read$6(() => app?.appid));
+    return (Number.isFinite(id) && id >= SHORTCUT_APP_ID_MIN) || read$6(() => app?.BIsShortcut?.()) === true;
 }
 // The entries for a game. A Steam game: Walkthrough under Guides. A shortcut: Walkthrough where Guides would be.
 // 3.4.19: a ROM (The Collector's shortcut) also gets Achievements, when The Collector can open that ROM's achievements
@@ -6512,7 +6790,7 @@ function isShortcutApp$1(app) {
 // page when the bridge is missing at that moment); Guides (Vonn's decision) is a guide search for the game in Big
 // Picture's browser. All three follow Controller settings, in that order.
 function gameColumnEntries(app, words, actions) {
-    const id = Number(read$5(() => app?.appid));
+    const id = Number(read$6(() => app?.appid));
     const label = String(words?.walkthrough ?? "").trim();
     if (!(id > 0) || !label)
         return [];
@@ -6533,7 +6811,7 @@ function gameColumnEntries(app, words, actions) {
 // the trailing part that was dropped, without its brackets or dash.
 function romTitleAndConsole(name, strip) {
     const whole = String(name ?? "").replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim();
-    const title = String(read$5(() => strip(whole)) ?? whole).trim() || whole;
+    const title = String(read$6(() => strip(whole)) ?? whole).trim() || whole;
     const rest = whole.startsWith(title) ? whole.slice(title.length) : "";
     const platform = rest.replace(/^[\s\-\u2013\u2014|]+/, "").replace(/[()[\]]/g, " ").replace(/\s+/g, " ").trim().slice(0, 40);
     return { title, console: platform };
@@ -6549,8 +6827,8 @@ function romGuideSearchUrl(title, platform) {
 }
 // The Collector's opener for one ROM's achievements (bridge version 2), when it is loaded.
 function collectorAchievementsOpener(win) {
-    const bridge = read$5(() => win?.__eternalCollectorAchievements);
-    const open = read$5(() => bridge?.openRomAchievements);
+    const bridge = read$6(() => win?.__eternalCollectorAchievements);
+    const open = read$6(() => bridge?.openRomAchievements);
     return typeof open === "function" ? (appId) => Promise.resolve(open.call(bridge, appId)) : undefined;
 }
 // Steam's game entry list: an array of elements, at least two keyed like Steam's game entries, each with a text and an
@@ -6558,7 +6836,7 @@ function collectorAchievementsOpener(win) {
 // 3.4.24 (AD15): a row's action may be any of Steam's row handlers (onActivate on the December 2026 client; onClick or
 // onOKButton on others): the row counts when it carries one of them.
 const GAME_ROW_HANDLERS = ["onActivate", "onClick", "onOKButton"];
-const hasHandler = (item) => GAME_ROW_HANDLERS.some(name => typeof read$5(() => item.props[name]) === "function");
+const hasHandler = (item) => GAME_ROW_HANDLERS.some(name => typeof read$6(() => item.props[name]) === "function");
 function isGameEntryList(value) {
     if (!Array.isArray(value))
         return false;
@@ -6568,7 +6846,7 @@ function isGameEntryList(value) {
 // 3.4.24 (AD15): Core's row as a copy of Steam's own row element (its type and every prop it has), with Core's label in
 // the prop that holds the template's label (text, label or title) and Core's action in each handler the template has.
 function coreRowProps(template, key, label, action) {
-    const props = { ...(read$5(() => template.props) ?? {}) };
+    const props = { ...(read$6(() => template.props) ?? {}) };
     delete props.children;
     delete props.className;
     const textKey = ["text", "label", "title"].find(name => typeof props[name] === "string") ?? "text";
@@ -6588,7 +6866,7 @@ function insertGameEntries(items, entries, createElement) {
         return undefined;
     const template = items.find(item => isElement(item) && GAME_ITEM_KEYS.includes(keyOf(item)) && hasHandler(item) && keyOf(item) !== "controller-settings")
         ?? items.find(item => isElement(item) && GAME_ITEM_KEYS.includes(keyOf(item)) && hasHandler(item));
-    if (typeof read$5(() => template.type) !== "function" && typeof read$5(() => template.type) !== "object")
+    if (typeof read$6(() => template.type) !== "function" && typeof read$6(() => template.type) !== "object")
         return undefined;
     const out = items.slice();
     let added = 0;
@@ -6622,7 +6900,7 @@ function tagGameRows(items) {
     const out = items.map(item => {
         if (!isElement(item) || keyOf(item) !== "controller-settings")
             return item;
-        const className = String(read$5(() => item.props.className) ?? "");
+        const className = String(read$6(() => item.props.className) ?? "");
         if (className.split(/\s+/).includes(GAME_ROW_CONTROLLER_CLASS))
             return item;
         changed = true;
@@ -6649,8 +6927,8 @@ function replaceIn(tree, predicate, change, depth = 0) {
 // The game column element in the main menu's children (props: the running app, visible, its window), the game panel in
 // the column's output (props: the app, its instance, collapsible, focusedColumn) and the entry list's owner in the
 // panel's output (props: the app, navRef, collapsible).
-const fn = (item) => typeof read$5(() => item?.type) === "function";
-const hasApp = (item) => Number(read$5(() => item?.props?.app?.appid)) > 0;
+const fn = (item) => typeof read$6(() => item?.type) === "function";
+const hasApp = (item) => Number(read$6(() => item?.props?.app?.appid)) > 0;
 // 3.4.22 (Z31, Z34: in the game overlay's menu Core's entries never reached the column): the column element may carry
 // its window instance there; it is told from the panel by the panel's own props (collapsible, focusedColumn).
 const isGameColumnElement = (item) => isElement(item) && fn(item) && hasApp(item) && "visible" in item.props && !("stream" in item.props)
@@ -6666,7 +6944,7 @@ function containsApp(tree, depth = 0) {
         return tree.some(item => containsApp(item, depth + 1));
     if (isElement(tree) && hasApp(tree))
         return true;
-    return containsApp(read$5(() => tree.props?.children), depth + 1);
+    return containsApp(read$6(() => tree.props?.children), depth + 1);
 }
 // 3.4.22: a short outline of a React output for the "not hooked" log line: up to six elements, each its type's name and
 // its prop names ("Fn(app,visible,instance)"). Never a prop's value.
@@ -6682,10 +6960,10 @@ function outline(tree) {
         }
         if (!isElement(node))
             return;
-        const type = node.type, name = typeof type === "string" ? type : String(read$5(() => type?.displayName || type?.name) || "Fn");
-        const keys = Object.keys(read$5(() => node.props) ?? {}).filter(key => key !== "children").slice(0, 8);
+        const type = node.type, name = typeof type === "string" ? type : String(read$6(() => type?.displayName || type?.name) || "Fn");
+        const keys = Object.keys(read$6(() => node.props) ?? {}).filter(key => key !== "children").slice(0, 8);
         out.push(`${name.slice(0, 24)}(${keys.join(",")})`);
-        visit(read$5(() => node.props?.children), depth + 1);
+        visit(read$6(() => node.props?.children), depth + 1);
     };
     try {
         visit(tree, 0);
@@ -6828,7 +7106,7 @@ function createGameColumnPatcher(createElement, hook) {
         wrapped = function (props, ...rest) {
             const output = native.call(this, props, ...rest);
             let app = props?.app;
-            if (!(Number(read$5(() => app?.appid)) > 0)) {
+            if (!(Number(read$6(() => app?.appid)) > 0)) {
                 try {
                     app = hook.app?.();
                 }
@@ -6848,8 +7126,8 @@ function createGameColumnPatcher(createElement, hook) {
         return wrapped;
     };
     const patchFiber = (fiber) => {
-        const type = read$5(() => fiber?.type);
-        if (typeof type !== "function" || read$5(() => type.prototype?.isReactComponent))
+        const type = read$6(() => fiber?.type);
+        if (typeof type !== "function" || read$6(() => type.prototype?.isReactComponent))
             return "refused";
         if (wrappedOwners.has(type))
             return "already";
@@ -6929,7 +7207,7 @@ const rowKey = (key) => typeof key === "string" && (GAME_ITEM_KEYS.includes(key)
 function rowKeyOf(node, depth = 10) {
     let fiber = fiberOf$4(node);
     for (let i = 0; fiber && i < depth; i++, fiber = fiber.return) {
-        const key = read$5(() => fiber.key);
+        const key = read$6(() => fiber.key);
         if (rowKey(key))
             return String(key);
     }
@@ -6940,15 +7218,15 @@ function rowKeyOf(node, depth = 10) {
 function findListOwner(node, depth = 10) {
     let fiber = fiberOf$4(node), row;
     for (let i = 0; fiber && i < depth; i++, fiber = fiber.return)
-        if (rowKey(read$5(() => fiber.key))) {
+        if (rowKey(read$6(() => fiber.key))) {
             row = fiber;
             break;
         }
     if (!row)
         return {};
     for (let up = row.return, i = 0; up && i < 12; up = up.return, i++) {
-        const type = read$5(() => up.type);
-        if (typeof type === "function" && !read$5(() => type.prototype?.isReactComponent))
+        const type = read$6(() => up.type);
+        if (typeof type === "function" && !read$6(() => type.prototype?.isReactComponent))
             return { row, owner: up };
     }
     return { row };
@@ -6958,10 +7236,10 @@ function findListOwner(node, depth = 10) {
 function ownerShape(owner) {
     const out = [];
     const visit = (fiber, depth) => {
-        for (let child = read$5(() => fiber?.child), n = 0; child && n < 40 && out.length < 10; child = child.sibling, n++) {
-            const key = read$5(() => child.key);
+        for (let child = read$6(() => fiber?.child), n = 0; child && n < 40 && out.length < 10; child = child.sibling, n++) {
+            const key = read$6(() => child.key);
             if (key !== null && key !== undefined)
-                out.push(`${String(key).slice(0, 24)}(${Object.keys(read$5(() => child.memoizedProps) ?? {}).filter(name => name !== "children").slice(0, 6).join(",")})`);
+                out.push(`${String(key).slice(0, 24)}(${Object.keys(read$6(() => child.memoizedProps) ?? {}).filter(name => name !== "children").slice(0, 6).join(",")})`);
             else if (depth < 4)
                 visit(child, depth + 1);
         }
@@ -8875,7 +9153,8 @@ function userMoved3428(element) {
 // Steam's localStorage (APPS_HIDDEN_KEY_3428, as Core's other UI settings), and shown again from the Add app tile's Options.
 const COUCH_APPS_3428 = /^(?:claude|xbplay|geforce now|boosteroid|chatgpt)\b/i;
 const UTILITY_APPS_3428 = new RegExp([
-    "lossless scaling", "obs(?: studio)?", "sao utils", "start11", "startallback", "start ?is ?back", "steamvr", "wallpaper engine", "lively wallpaper",
+    // 3.5.8 (Vonn: Start11 listed twice): every Start11 entry, "Start11", "Start11 v2", "Start11v2", "Stardock Start11".
+    "lossless scaling", "obs(?: studio)?", "sao utils", "(?:stardock )?start11[\\w.-]*", "startallback", "start ?is ?back", "steamvr", "wallpaper engine", "lively wallpaper",
     "rainmeter", "fences", "windowblinds", "displayfusion", "translucenttb", "explorerpatcher", "powertoys", "autohotkey", "process lasso",
     "msi afterburner", "rivatuner", "hwinfo", "cpu-z", "gpu-z", "hwmonitor", "ds4windows", "dsx", "dualsensex", "x360ce", "joytokey", "antimicrox",
     "steam rom manager", "emudeck", "playnite", "launchbox", "reshade", "special k", "cheat engine", "wemod", "vortex", "mod organizer",
@@ -12925,14 +13204,21 @@ async function runTour(deps) {
             log(`stopped: ${String(error?.message ?? error).slice(0, 120)}`);
     }
     finally {
-        // Back where the user was.
-        safe$c(() => deps.steam.closeDeckyPlugin?.(), undefined);
-        if (startPlugin)
-            safe$c(() => deps.steam.openDeckyPlugin?.(startPlugin), undefined);
-        safe$c(() => deps.steam.closeMenus(), undefined);
-        if (startHome && deps.steam.setHomePage)
-            safe$c(() => deps.steam.setHomePage(startHome), undefined);
-        safe$c(() => deps.steam.navigate(restoreRoute(startRoute)), undefined);
+        // Back where the user was. 3.5.8 (Tour safety): only with no game running; a navigation over a running game lands in
+        // its overlay and hands Big Picture in front of the game (15 Dec 20:17:06).
+        const end = tourEndPlan3508({ running: safe$c(() => deps.inGame?.runningApp() ?? deps.steam.runningGame?.() ?? 0, 0), inGame: !!deps.inGame });
+        log(end.line);
+        if (end.restore) {
+            safe$c(() => deps.steam.closeDeckyPlugin?.(), undefined);
+            if (startPlugin)
+                safe$c(() => deps.steam.openDeckyPlugin?.(startPlugin), undefined);
+            safe$c(() => deps.steam.closeMenus(), undefined);
+            if (startHome && deps.steam.setHomePage)
+                safe$c(() => deps.steam.setHomePage(startHome), undefined);
+            safe$c(() => deps.steam.navigate(restoreRoute(startRoute)), undefined);
+        }
+        else
+            safe$c(() => deps.inGame?.closeMenu(), undefined);
     }
     const summary = await deps.backend.finish(run, deps.cancelled()).catch(() => undefined);
     return summary?.ok ? summary : { ok: false, run, folder: started.folder, cancelled: deps.cancelled(), error: summary?.error ?? "finish_failed" };
@@ -13504,7 +13790,9 @@ async function styleAbStep(deps, h) {
     const hasCount = stats?.kinds?.has;
     const verdict = { ...measured, line: typeof hasCount === "number" ? measured.line.replace(/^style A\/B/, `style A/B (${hasCount} :has() in the sheet)`) : measured.line };
     h.log(verdict.line);
-    await h.record(STYLE_AB_KEY, STYLE_AB_TITLE, null, true, `${verdict.line}; ${averages}`.slice(0, 400), undefined, { styleAb: { stats, results, averaged, averages, verdict: verdict.line, steams: verdict.steams } });
+    // 3.5.8 (item 4): the averages first and whole. 3.5.7 put them after the verdict, and the backend cut every page's
+    // warning at 200 characters, right after "style A/B averages: " (ui_tour.py WARNING_MAX, now 600).
+    await h.record(STYLE_AB_KEY, STYLE_AB_TITLE, null, true, styleAbWarning3508(averages, verdict.line), undefined, { styleAb: { stats, results, averaged, averages, verdict: verdict.line, steams: verdict.steams } });
 }
 // ---- 3.4.23 (agent m4/3423-perf): the plugins' full-screen pages ----
 // Awesome Mix's full-screen pages (its YouTube Music page on Home, Library, Podcasts and Settings, and Now Playing),
@@ -13884,11 +14172,44 @@ async function inGameSteps(deps, h) {
         }
         catch { /* The level stays at Full: Quick Access > Core sets it back. */ }
     }
-    await page(INGAME_KEYS.close, "In game: menu closed (game left running)", async () => {
+    // 3.5.8 (in-game bug 1): the real Walkthrough from the overlay: the page must hold in Big Picture's browser (not a blank
+    // starfield); Core's fallback, or no page, fails. ui_tour.py measures the capture's lit share (walkthroughPage). Then
+    // back to the game's page, the way B does.
+    if (game.walkthroughLive && !launcher) {
+        try {
+            await page(INGAME_WALKTHROUGH_KEY_3508, "In game: Walkthrough page (loaded, not blank)", async () => {
+                safe$c(() => game.closeMenu(), undefined);
+                await deps.wait(400);
+                let seen;
+                try {
+                    seen = await game.walkthroughLive();
+                }
+                catch {
+                    seen = undefined;
+                }
+                h.log(`in-game pass: Walkthrough page ${seen?.state ?? "?"} after ${seen?.ms ?? "?"} ms (route ${seen?.route ?? "?"})`);
+                const verdict = walkthroughLiveVerdict3508(seen);
+                return { failure: verdict.failure, warning: verdict.line, capture: true };
+            });
+        }
+        finally {
+            safe$c(() => game.webBack?.(), undefined);
+            await deps.wait(800);
+        }
+    }
+    // 3.5.8 (Tour safety, CORE-UI.md): the pass ends in the game it started, then closes it the way the user would, with
+    // Steam's Exit Game, and checks that Steam reports it closed. Never a kill. Nothing is handed to Big Picture here.
+    await page(INGAME_KEYS.close, "In game: exited through Steam's Exit Game", async () => {
         safe$c(() => game.closeMenu(), undefined);
         await deps.wait(600);
         const open = safe$c(() => game.state()?.open === true, false);
-        return { failure: open ? "the Steam menu stayed open" : null, warning: `the game (app ${launched.appid}) is left running: exit it from the Steam menu when done`, capture: false };
+        const seen = game.exitGame
+            ? await exitTourGame3508({ running: () => game.runningApp(), exit: appid => game.exitGame(appid), wait: ms => deps.wait(ms), now: () => (typeof deps.now === "function" ? deps.now() : Date.now()) }, launched.appid)
+            : { outcome: "unavailable", waitedMs: 0 };
+        const verdict = exitVerdict3508(seen, launched.appid);
+        h.log(`in-game pass: exit ${seen.outcome} (${seen.waitedMs} ms)`);
+        const failure = [open ? "the Steam menu stayed open" : null, verdict.failure].filter(Boolean).join("; ") || null;
+        return { failure, warning: verdict.warning, capture: false };
     });
 }
 // The game the in-game pass launches: the most recently played Steam game (app type 1, not a shortcut) that is installed.
@@ -14422,8 +14743,11 @@ function stripPlace(row, grid, viewWidth = 0, shift = 0) {
     return `top:${Math.round(row.bottom)}px;left:${Math.round(box.left + shift)}px;width:${box.width}px`;
 }
 // The focused cover's game name: Steam's overview for the app its props carry, else the cover's alt text.
+// 3.5.8 (item 3): the whole chain propsChain read (24 fibers), not its first 12: a focus element deeper inside the cover
+// than the capsule (the edge guard's nearest cover selector) had the app's props past the 12th fiber, read no name and
+// wrote an empty title that nothing read again.
 function titleOf(chain, overviewOf, alt) {
-    for (const props of chain.slice(0, 12)) {
+    for (const props of chain.slice(0, 24)) {
         try {
             const direct = props?.app ?? props?.overview;
             const name = direct?.display_name;
@@ -14497,6 +14821,7 @@ catch {
 function tabChanged(strip, state, key) {
     if (state.tabKey !== undefined && stripTabSwitched(state.tabKey, key)) {
         setText(strip.querySelector(`.${FOCUS_STRIP_TITLE_CLASS}`), "");
+        state.why = `tab-changed ${state.tabKey} > ${key}`;
         state.changed = true;
         state.stale = state.named;
         state.staleUntil = nowMs() + STALE_TILE_MS;
@@ -14658,8 +14983,13 @@ function setFocusStripTitle(doc, tile, overviewOf) {
         const state = stripState.get(strip);
         keyNow(strip, state);
         const ok = !!tile && tileNamesStrip(strip, tile);
-        setText(strip.querySelector(`.${FOCUS_STRIP_TITLE_CLASS}`), ok ? title : "");
-        if (ok && state) {
+        // 3.5.8 (item 3): an allowed cover whose name reads empty does not name the strip: it is not recorded as the cover
+        // that named it, and it is read again (the caller's read takes the capsule itself).
+        const named = ok && !!title;
+        setText(strip.querySelector(`.${FOCUS_STRIP_TITLE_CLASS}`), named ? title : "");
+        if (state)
+            state.why = named ? "named" : !tile ? "no-cover" : ok ? "empty-name" : "refused";
+        if (named && state) {
             state.named = tile;
             if (state.stale && state.stale !== tile)
                 state.stale = undefined;
@@ -14670,6 +15000,8 @@ function setFocusStripTitle(doc, tile, overviewOf) {
         }
     }
 }
+// 3.5.8 (item 3): the strip's last reason, for the tour's check line.
+function focusStripWhy(strip) { return strip ? stripState.get(strip)?.why : undefined; }
 function removeFocusStrip(doc, id) { try {
     doc.getElementById(id)?.remove();
 }
@@ -25036,15 +25368,15 @@ function createProgressPublisher(host, now = () => Date.now(), timers = { set: (
             timers.clear(timer); timer = undefined; },
     };
 }
-let current$1;
+let current$2;
 // 3.4.27 (AS5): Steam's download items as last seen (queued, active, completed), for the Downloads headline.
 let steamItems3427 = [];
 const steamDownloadItems3427 = () => steamItems3427;
-const downloadsHub = () => current$1;
+const downloadsHub = () => current$2;
 // Installs the hub on `host` (Steam's window): one overview and one items registration, the bridge looked up on every
 // pass of `bridgeLookMs` until found (The Collector may load after Core) and subscribed once.
 function installDownloadsHub(host = globalThis, bridgeLookMs = 5000) {
-    current$1?.stop();
+    current$2?.stop();
     const listeners = new Set();
     const publisher = createProgressPublisher(host);
     let steam, roms = [], launch, items = [], samples = [];
@@ -25200,11 +25532,11 @@ function installDownloadsHub(host = globalThis, bridgeLookMs = 5000) {
             }
             catch { /* Gone. */ }
             listeners.clear();
-            if (current$1 === hub)
-                current$1 = undefined;
+            if (current$2 === hub)
+                current$2 = undefined;
         },
     };
-    current$1 = hub;
+    current$2 = hub;
     return hub;
 }
 // Steam's actions for the hero (pause, resume, launch when done) and the bridge's for a ROM; each answers whether it
@@ -27891,12 +28223,12 @@ function neighbours(index, length, reach = HERO_PRELOAD) {
 }
 // Back to screen one from screen two: B anywhere there, or up from its top row (Home's tab row; the Consoles page's
 // games). On screen one B stays Steam's.
-const BUTTON_CANCEL$1 = 2;
+const BUTTON_CANCEL$2 = 2;
 const BUTTON_UP = 9;
 function backToScreenOne(button, where) {
     if (!where.inTwo)
         return false;
-    return button === BUTTON_CANCEL$1 || (button === BUTTON_UP && where.inTopRow);
+    return button === BUTTON_CANCEL$2 || (button === BUTTON_UP && where.inTopRow);
 }
 // The club's current Game of the Week and Game of the Month, when owned, lead the Consoles row (at most those two, in
 // that order; nothing when neither is owned). Tags in the pick's colour.
@@ -29458,7 +29790,7 @@ function downloadsHeadlineNow3427() {
     }
     return downloadsHeadline3427(steamDownloadItems3427(), roms, nameOf);
 }
-const read$4 = (run) => { try {
+const read$5 = (run) => { try {
     return run();
 }
 catch {
@@ -30221,7 +30553,7 @@ function createCoreUi(deps) {
     // (coreCapture3427.ts createEmptyHold): one hold per page, a visit being one stay on the route.
     const mediaHold = createEmptyHold(), downloadsHold = createEmptyHold();
     let mediaRecheck; // 3.5.3: the pass asked for while Media's empty state holds.
-    const visitOf = (page) => `${page}:${String(read$4(() => deps.route?.()) ?? "")}`;
+    const visitOf = (page) => `${page}:${String(read$5(() => deps.route?.()) ?? "")}`;
     // 3.5.4 (item 5, core3504.ts holdReaderDoc): the tour's "Media arrived without a capture or Core's empty state (reader:
     // hold)" in 3.5.2 and 3.5.3. Every Big Picture document carries the page attribute, and the one shared hold was fed by
     // each in turn: the closed popups (MainMenu_uid2, QuickAccess_uid2, notificationtoasts_uid2) are hidden windows, read
@@ -30390,7 +30722,7 @@ function createCoreUi(deps) {
         // 3.4.20 (X22): Notifications' NEW / EARLIER kickers, contextual icons, unread pill and empty state.
         try {
             if (dom.notifRow) {
-                const tab = Number(read$4(() => deps.quickTab?.()));
+                const tab = Number(read$5(() => deps.quickTab?.()));
                 syncQamNotifications(doc, { row: dom.notifRow, newIndicator: dom.notifNew, title: dom.notifTitle, qamTitle: dom.qamTitle, content: dom.qamContent, menu: dom.qamMenu }, notifWords(String(doc.documentElement.lang || "en")), Number.isFinite(tab) ? tab : undefined);
             }
         }
@@ -30703,7 +31035,7 @@ function createCoreUi(deps) {
             if (rect.width * rect.height < surface.host.minArea)
                 return false;
             // 3.5.1 (BE5): Quick Access's hosts are not live while the Steam menu is the open side menu outside a game.
-            if (!qamHostLive(surface.host.id, read$4(() => doc.documentElement.getAttribute(CORE_SIDE_OPEN_ATTRIBUTE)), read$4(() => doc.documentElement.hasAttribute(CORE_GAME_RUNNING_ATTRIBUTE)) !== false))
+            if (!qamHostLive(surface.host.id, read$5(() => doc.documentElement.getAttribute(CORE_SIDE_OPEN_ATTRIBUTE)), read$5(() => doc.documentElement.hasAttribute(CORE_GAME_RUNNING_ATTRIBUTE)) !== false))
                 return false;
             // A closed Steam menu can stay in place with an ancestor hidden or faded out: Chromium's checkVisibility sees
             // through ancestors (display, visibility, opacity), getComputedStyle only sees the element.
@@ -32157,7 +32489,7 @@ function createCoreUi(deps) {
     // stylesheet paints them black. Leaving such a page removes every mark.
     function fallbackLook(doc, route, screenWidth) {
         try {
-            const path = String(read$4(() => deps.route?.()) ?? "");
+            const path = String(read$5(() => deps.route?.()) ?? "");
             const on = !!route && needsFallback(path);
             const root = doc.documentElement;
             if (!on) {
@@ -32203,7 +32535,7 @@ function createCoreUi(deps) {
         perfCount("side-menu-watch");
         if (disposed || !deps.setting.get())
             return;
-        const raw = read$4(() => deps.sideMenu?.());
+        const raw = read$5(() => deps.sideMenu?.());
         const now = sideMenuName(raw);
         // 3.3.15 (Home review F2): what Steam's MenuStore said last, for the snapshot (diagnostics.sideMenu), so a snapshot
         // with a panel open and the hints showing (172316: the Steam menu open, hints visible) says what the store held.
@@ -32233,7 +32565,7 @@ function createCoreUi(deps) {
         }
         // 3.4.26 (AN9): a panel opened over a game (the overlay's Steam menu or Quick Access, BrowserViews Steam may have just
         // made): the popups are looked for at once and a new window gets its pass now, not on the next 3 s rescan.
-        if (now && read$4(() => deps.running()) === true) {
+        if (now && read$5(() => deps.running()) === true) {
             try {
                 requestPopupRescan();
                 const next = signature();
@@ -32260,7 +32592,7 @@ function createCoreUi(deps) {
                         all = [];
                     }
                     if (focusMenuRow(all, sel))
-                        coreNote("menu-focus", `[Core] Steam menu opened with no row focused (route ${String(read$4(() => deps.route?.()) ?? "")}); focused the current page's row after ${ms} ms`);
+                        coreNote("menu-focus", `[Core] Steam menu opened with no row focused (route ${String(read$5(() => deps.route?.()) ?? "")}); focused the current page's row after ${ms} ms`);
                 }, ms);
         }
     }
@@ -32327,7 +32659,7 @@ function createCoreUi(deps) {
             catch {
                 gameNow = false;
             }
-            if (!passMaySlice3507({ route: routeHead(read$4(() => deps.route?.())), gameRunning: gameNow }))
+            if (!passMaySlice3507({ route: routeHead(read$5(() => deps.route?.())), gameRunning: gameNow }))
                 sliced = false;
         }
         for (const [doc, style] of styles)
@@ -32466,7 +32798,7 @@ function createCoreUi(deps) {
                 }
                 // 3.4.22 (Z1): the sheet (hundreds of KB) is compared with what Core wrote last, not read back from the DOM.
                 // 3.5.7 (HDR palette, core3507Hdr.ts): a document HDR lifts gets the sheet's colours darkened while Windows HDR is on.
-                const docCss = hdrSheetFor(current.css, { title: String(read$4(() => doc.title) ?? ""), running: hdrRunning, route: String(read$4(() => deps.route?.()) ?? "") });
+                const docCss = hdrSheetFor(current.css, { title: String(read$5(() => doc.title) ?? ""), running: hdrRunning, route: String(read$5(() => deps.route?.()) ?? "") });
                 if (writtenCss.get(style) !== docCss) {
                     if (style.textContent !== docCss)
                         style.textContent = docCss;
@@ -32490,7 +32822,7 @@ function createCoreUi(deps) {
                 // 3.3.13: Steam's route on every document (coreChromeState.ts), for Settings' rules and the snapshot.
                 let route = "";
                 try {
-                    route = routeHead(read$4(() => deps.route?.()));
+                    route = routeHead(read$5(() => deps.route?.()));
                     if (route) {
                         if (doc.documentElement.getAttribute(CORE_ROUTE_ATTRIBUTE) !== route)
                             doc.documentElement.setAttribute(CORE_ROUTE_ATTRIBUTE, route);
@@ -32531,7 +32863,7 @@ function createCoreUi(deps) {
                     const overlayDoc = OVERLAY_TITLE.test(String(doc.title ?? ""));
                     if (overlayDoc !== doc.documentElement.hasAttribute(CORE_OVERLAY_ATTRIBUTE))
                         doc.documentElement.toggleAttribute(CORE_OVERLAY_ATTRIBUTE, overlayDoc);
-                    const page = routePage(overlayDoc ? read$4(() => String(doc.location?.pathname ?? "").replace(/^\/routes(?=\/)/, "")) : read$4(() => deps.route?.()));
+                    const page = routePage(overlayDoc ? read$5(() => String(doc.location?.pathname ?? "").replace(/^\/routes(?=\/)/, "")) : read$5(() => deps.route?.()));
                     if (page) {
                         if (doc.documentElement.getAttribute(CORE_PAGE_ATTRIBUTE) !== page)
                             doc.documentElement.setAttribute(CORE_PAGE_ATTRIBUTE, page);
@@ -32539,7 +32871,7 @@ function createCoreUi(deps) {
                     else if (doc.documentElement.hasAttribute(CORE_PAGE_ATTRIBUTE))
                         doc.documentElement.removeAttribute(CORE_PAGE_ATTRIBUTE);
                     // 3.4.22 (Z24): the open game tab, beside the page (coreChromeState.ts routeGameTab).
-                    const gameTab = page === "game" ? routeGameTab(overlayDoc ? "" : read$4(() => deps.route?.())) : "";
+                    const gameTab = page === "game" ? routeGameTab(overlayDoc ? "" : read$5(() => deps.route?.())) : "";
                     if (gameTab) {
                         if (doc.documentElement.getAttribute(CORE_GAME_TAB_ATTRIBUTE) !== gameTab)
                             doc.documentElement.setAttribute(CORE_GAME_TAB_ATTRIBUTE, gameTab);
@@ -32690,9 +33022,9 @@ function createCoreUi(deps) {
                 }
                 phase("game-hero", () => {
                     if (route === "library")
-                        markGameHero(doc, dom, String(read$4(() => deps.route?.()) ?? ""));
+                        markGameHero(doc, dom, String(read$5(() => deps.route?.()) ?? ""));
                     if (route === "library")
-                        markNonSteamPage(doc, String(read$4(() => deps.route?.()) ?? ""));
+                        markNonSteamPage(doc, String(read$5(() => deps.route?.()) ?? ""));
                     if (route === "library")
                         markStatsRow(doc, dom);
                 });
@@ -33142,7 +33474,7 @@ function createCoreUi(deps) {
                 return;
             }
             libraryCatchUpSince = undefined;
-            const route = routeHead(read$4(() => deps.route?.()));
+            const route = routeHead(read$5(() => deps.route?.()));
             if (route !== "library")
                 return;
             const dom = sheet?.dom ?? lastDom;
@@ -33232,7 +33564,7 @@ function createCoreUi(deps) {
             lastSheet = current;
             sheetVersion++;
         }
-        parts.push(`s${sheetVersion}`, `f${fullPanelsSetting.get() ? 1 : 0}`, `r${read$4(() => deps.route?.()) ?? ""}`);
+        parts.push(`s${sheetVersion}`, `f${fullPanelsSetting.get() ? 1 : 0}`, `r${read$5(() => deps.route?.()) ?? ""}`);
         let running = false;
         try {
             running = deps.running();
@@ -33310,7 +33642,7 @@ function createCoreUi(deps) {
     function routeChanged() {
         if (disposed || !deps.setting.get())
             return false;
-        const route = String(read$4(() => deps.route?.()) ?? "");
+        const route = String(read$5(() => deps.route?.()) ?? "");
         if (route === lastRoute)
             return false;
         lastRoute = route;
@@ -33333,7 +33665,7 @@ function createCoreUi(deps) {
     timer = deps.every.start(() => perfTime("ui-sync", tick), 1000);
     const sideTimer = deps.every.start(watchSideMenu, 150);
     const routeTimer = deps.every.start(watchRoute, ROUTE_WATCH_MS);
-    lastRoute = String(read$4(() => deps.route?.()) ?? "");
+    lastRoute = String(read$5(() => deps.route?.()) ?? "");
     // 3.5.6 (item 4): Core UI's first pass: the sheet and the root's marks on every document now, the rest in slices.
     sync(deps.slice === true && passSliced("install"));
     lastPassAt = deps.now();
@@ -38621,7 +38953,9 @@ function checkLibraryStrip3504(doc, dom) {
             return null;
         } };
         const verdict = stripTitleVerdict({ title, expected, titleLeft: left(titleEl), stripLeft: left(strip) });
-        return [verdict.ok ? { id: "libraryStrip3504", ok: true, where: title ? `"${title.slice(0, 40)}"` : "no cover focused" } : { id: "libraryStrip3504", ok: false, why: verdict.why, where: "#core-library-strip" }];
+        // 3.5.8 (item 3): a failure says why the strip holds what it holds (its last write), so the next tour proves the cause.
+        const last = focusStripWhy(strip);
+        return [verdict.ok ? { id: "libraryStrip3504", ok: true, where: title ? `"${title.slice(0, 40)}"` : "no cover focused" } : { id: "libraryStrip3504", ok: false, why: `${verdict.why}${last ? ` (strip: ${last})` : ""}`, where: "#core-library-strip" }];
     }
     catch {
         return [];
@@ -43227,6 +43561,305 @@ function withExtraDocs(base, extra) {
     return out;
 }
 
+// Eternal Core 3.5.8: the Steam-bound half of core3508.ts (the in-game Walkthrough's watch and fallback; the in-game Steam
+// menu following its focus). The pure rules are in core3508.ts (tests/core3508.test.mjs).
+const read$4 = (run) => { try {
+    return run();
+}
+catch {
+    return undefined;
+} };
+// ---- The in-game Steam menu follows its focus ----
+// The ancestors of `row` up to (not including) `stop`, nearest first, with what decides whether each one scrolls.
+function chainOf(row, stop, limit = 12) {
+    const nodes = [], facts = [];
+    const view = read$4(() => row.ownerDocument.defaultView);
+    for (let node = read$4(() => row.parentElement); node && node !== stop && nodes.length < limit; node = read$4(() => node.parentElement)) {
+        nodes.push(node);
+        facts.push({ overflowY: String(read$4(() => view?.getComputedStyle?.(node)?.overflowY) ?? ""), scrollHeight: Number(read$4(() => node.scrollHeight)) || 0, clientHeight: Number(read$4(() => node.clientHeight)) || 0 });
+    }
+    return { nodes, facts };
+}
+// The box that scrolls `row` (Steam's own column: AppColumn, NavigationColumn or the Menu, reached by the class maps'
+// `stop`), or undefined.
+function menuScrollerOf3508(row, stop) {
+    const { nodes, facts } = chainOf(row, stop);
+    const index = menuScrollerIndex3508(facts);
+    return index >= 0 ? nodes[index] : undefined;
+}
+// Scrolls the focused row of the in-game menu into view. Answers the delta.
+function followMenuFocus3508(row, stop) {
+    const scroller = menuScrollerOf3508(row, stop);
+    if (!scroller)
+        return 0;
+    const box = read$4(() => row.getBoundingClientRect()), view = read$4(() => scroller.getBoundingClientRect());
+    if (!box || !view)
+        return 0;
+    const delta = menuScrollDelta3508(box, view);
+    if (delta) {
+        try {
+            scroller.scrollTop = Math.max(0, (Number(scroller.scrollTop) || 0) + delta);
+        }
+        catch { /* Steam's own scrolling stands. */ }
+    }
+    return delta;
+}
+// Every overlay MainMenu document follows its focus inside `menuSelector` (the class map's Menu). Answers the undo.
+function watchMenuScroll3508(doc, menuSelector) {
+    const follow = (event) => {
+        try {
+            const selector = menuSelector();
+            const target = event?.target;
+            const menu = selector ? target?.closest?.(selector) : undefined;
+            if (!menu)
+                return;
+            // After Steam has moved its focus (and the anchored list rendered): the next frame.
+            const view = doc.defaultView;
+            const run = () => { try {
+                followMenuFocus3508(target, menu.parentElement ?? menu);
+            }
+            catch { /* Steam's own scrolling stands. */ } };
+            if (typeof view?.requestAnimationFrame === "function")
+                view.requestAnimationFrame(run);
+            else
+                run();
+        }
+        catch { /* Steam's own scrolling stands. */ }
+    };
+    try {
+        doc.addEventListener("focusin", follow, true);
+    }
+    catch {
+        return () => { };
+    }
+    return () => { try {
+        doc.removeEventListener("focusin", follow, true);
+    }
+    catch { /* Gone with its window. */ } };
+}
+// ---- The in-game Walkthrough: a spinner, then the page or Core's fallback; B always gets out ----
+const WEB_WATCH_ID = "core-web-watch-3508";
+const BUTTON_CANCEL$1 = 2;
+let current$1;
+// The last watch's outcome, for the tour's live Walkthrough page.
+function webWatchState3508() { return current$1?.state ?? "none"; }
+function startWebWatch3508(deps, what) {
+    current$1?.stop();
+    const started = deps.now();
+    let browserSince, loadedAt, timer, el, keys;
+    const state = { stop: () => { }, state: "spinner" };
+    const remove = () => {
+        const doc = read$4(() => el?.ownerDocument);
+        if (keys && doc) {
+            try {
+                doc.removeEventListener("vgp_onbuttondown", keys, true);
+                doc.removeEventListener("keydown", keys, true);
+            }
+            catch { /* Gone. */ }
+        }
+        keys = undefined;
+        try {
+            el?.remove();
+        }
+        catch { /* Gone with its window. */ }
+        el = undefined;
+    };
+    const draw = (kind) => {
+        const doc = deps.doc();
+        if (!doc?.body)
+            return;
+        const words = webWords3508(read$4(() => deps.locale()));
+        if (!el || el.ownerDocument !== doc) {
+            remove();
+            el = doc.createElement("div");
+            el.id = WEB_WATCH_ID;
+            doc.body.appendChild(el);
+        }
+        el.setAttribute("data-core-web-watch", kind);
+        el.setAttribute("style", `position:fixed;inset:0;z-index:2147483646;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:${kind === "fallback" ? CORE.black : "rgba(0,0,0,0.72)"};color:${CORE.white};font-family:"Motiva Sans",Arial,sans-serif;pointer-events:${kind === "fallback" ? "auto" : "none"}`);
+        const spinner = `<div style="width:44px;height:44px;border-radius:50%;border:3px solid ${CORE.gunmetalRaised};border-top-color:${CORE.crimson};animation:core-web-spin 900ms linear infinite"></div><style>@keyframes core-web-spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion: reduce){#${WEB_WATCH_ID} div{animation:none!important}}</style>`;
+        const esc = (text) => text.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
+        el.innerHTML = kind === "spinner"
+            ? `${spinner}<div style="font-size:18px;font-weight:600;color:${CORE.steel}">${esc(words.opening)}</div>`
+            : `<div style="font-size:26px;font-weight:700">${esc(words.failed)}</div><div style="font-size:16px;color:${CORE.hint}">${esc(words.hint)}</div>` +
+                `<button type="button" class="DialogButton Focusable" style="margin-top:8px;min-width:160px;height:44px;border:0;border-radius:4px;background:${CORE.crimson};color:${CORE.white};font-size:17px;font-weight:700">${esc(words.back)}</button>`;
+        const button = el.querySelector("button");
+        if (button) {
+            button.addEventListener("click", () => leave("back"));
+            try {
+                button.focus();
+            }
+            catch { /* Steam's focus. */ }
+        }
+        if (!keys) {
+            // B (Steam's cancel) and Escape always close it, spinner or fallback.
+            keys = (event) => {
+                const cancel = event?.type === "keydown" ? event.key === "Escape" || event.key === "Backspace" : Number(event?.detail?.button) === BUTTON_CANCEL$1;
+                if (!cancel)
+                    return;
+                try {
+                    event.preventDefault?.();
+                    event.stopPropagation?.();
+                }
+                catch { /* Steam's own. */ }
+                leave("b");
+            };
+            try {
+                doc.addEventListener("vgp_onbuttondown", keys, true);
+                doc.addEventListener("keydown", keys, true);
+            }
+            catch { /* The button only. */ }
+        }
+    };
+    const finish = () => { if (timer !== undefined) {
+        try {
+            deps.stop(timer);
+        }
+        catch { /* Gone. */ }
+        timer = undefined;
+    } };
+    const leave = (how) => {
+        finish();
+        const was = state.state;
+        remove();
+        state.state = "done";
+        if (how !== "ok") {
+            try {
+                deps.log(`Core in-game: ${what} closed by ${how} (${was})`);
+            }
+            catch { /* Diagnostics only. */ }
+            try {
+                deps.back();
+            }
+            catch { /* Steam's own. */ }
+        }
+    };
+    const look = () => {
+        const t = deps.now() - started;
+        const route = String(read$4(() => deps.route()) ?? ""), front = read$4(() => deps.front()) === true;
+        if (browserSince === undefined && /^\/(?:externalweb|steamweb)/.test(route) && front)
+            browserSince = t;
+        if (browserSince !== undefined && !(/^\/(?:externalweb|steamweb)/.test(route) && front) && loadedAt === undefined)
+            browserSince = undefined;
+        const next = webWatchStep3508({ elapsedMs: t, route, front, browserSince, loadedAt });
+        if (next !== state.state) {
+            try {
+                deps.log(`Core in-game: ${what} page ${next} after ${Math.round(t)} ms (route ${route.slice(0, 40) || "?"}, Big Picture ${front ? "in front" : "behind"})`);
+            }
+            catch { /* Diagnostics only. */ }
+        }
+        if (next === "loaded" && loadedAt === undefined) {
+            loadedAt = t;
+            remove();
+        }
+        if (next === "fallback") {
+            finish();
+            state.state = "fallback";
+            draw("fallback");
+            return;
+        }
+        if (next === "done") {
+            finish();
+            remove();
+            state.state = "done";
+            return;
+        }
+        state.state = next;
+    };
+    draw("spinner");
+    timer = deps.every(look, WEB_POLL_MS);
+    state.stop = () => { finish(); remove(); };
+    current$1 = state;
+    return state.stop;
+}
+
+// Eternal Core 3.3.13: back from Steam's controller configurator, the controller drives Big Picture again.
+//
+// TV (3.3.12, the Michael Jackson: The Experience ROM page): the play bar's controller icon opens Steam's configurator
+// (route /app/<id>/controllerconfigurator/...); after editing and backing out, no element had the gamepad focus, and only
+// moving the mouse brought the cursor back. Moving the mouse makes Steam set its navigation source again, which Core's
+// controller-prompt pin (coreInputPrompts.ts) turns back into the controller: the focus itself was intact, but Steam
+// had not handed the controller back to Big Picture. Steam pairs the configurator with SteamClient.Input
+// .ForceConfiguratorFocus(true) and its deactivation can lose the matching false (steamConfiguratorReturn.ts covers that
+// only after a game exits); with no game running nothing released it.
+//
+// So, when the route leaves the configurator and no game runs (a running game's configurator is the overlay's, handled
+// by Steam and steamConfiguratorReturn.ts), Core: releases the configurator focus (ForceConfiguratorFocus(false), Steam's
+// own deactivation call), focuses Big Picture's window, and sets the navigation source to the last controller (the same
+// value Core's prompt pin uses), then notes it (coreNotes.ts: "[Core] back from the controller configurator: ..."). It
+// runs once per return; the route is read every 400 ms, and nothing is done while it does not change.
+const CONFIGURATOR_ROUTE = /\/controller-?configurator(\/|$)/i;
+// Whether leaving `previous` for `next` is a return from Steam's configurator Core should finish.
+function configuratorReturned(previous, next, gameRunning) {
+    return !gameRunning && CONFIGURATOR_ROUTE.test(String(previous ?? "")) && !CONFIGURATOR_ROUTE.test(String(next ?? ""));
+}
+function read$3(run) { try {
+    return run();
+}
+catch {
+    return undefined;
+} }
+function mainPath(host) {
+    const main = read$3(() => host?.SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance);
+    return String(read$3(() => main?.m_history?.location?.pathname) ?? read$3(() => main?.BrowserWindow?.location?.pathname) ?? "");
+}
+// The steps of a return, each guarded; answers which ones ran (for the note and the tests).
+function finishConfiguratorReturn(host) {
+    const done = [];
+    const input = read$3(() => host?.SteamClient?.Input);
+    if (typeof input?.ForceConfiguratorFocus === "function") {
+        try {
+            input.ForceConfiguratorFocus(false);
+            done.push("configurator focus released");
+        }
+        catch { /* Steam's own. */ }
+    }
+    const main = read$3(() => host?.SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance);
+    const view = read$3(() => main?.BrowserWindow ?? main?.m_BrowserWindow);
+    if (typeof view?.focus === "function") {
+        try {
+            view.focus();
+            done.push("Big Picture focused");
+        }
+        catch { /* Not focusable. */ }
+    }
+    const controller = read$3(() => host?.GamepadNavTree?.m_context?.m_controller ?? host?.FocusNavController);
+    const source = read$3(() => controller?.m_navigationSource);
+    const value = read$3(() => source?.m_currentValue);
+    if (value && typeof source?.Set === "function" && Number.isInteger(value.nActiveGamepadIndex) && value.nActiveGamepadIndex < 0
+        && Number.isInteger(value.nLastActiveGamepadIndex) && value.nLastActiveGamepadIndex >= 0) {
+        // A keyboard or mouse source: Core's prompt pin (when installed) turns it into the last controller's.
+        try {
+            source.Set({ ...value });
+            done.push("navigation source set again");
+        }
+        catch { /* Next input does it. */ }
+    }
+    return done;
+}
+function installConfiguratorReturn(host, note, every = 400) {
+    let previous = mainPath(host);
+    const timer = host.setInterval(() => {
+        const next = mainPath(host);
+        if (next === previous)
+            return;
+        const running = Number(read$3(() => host?.SteamUIStore?.MainRunningAppID) ?? 0) > 0;
+        const returned = configuratorReturned(previous, next, running);
+        previous = next;
+        if (!returned)
+            return;
+        // After Steam's own route change has settled.
+        host.setTimeout(() => {
+            const done = finishConfiguratorReturn(host);
+            try {
+                note(`[Core] back from the controller configurator: ${done.length ? done.join(", ") : "nothing to do"}`);
+            }
+            catch { /* Diagnostics only. */ }
+        }, 250);
+    }, every);
+    return () => host.clearInterval(timer);
+}
+
 // Eternal Core, in-game: the Steam-bound half of coreInGame.ts and coreGameColumn.ts (the pure halves are tested alone).
 const EWindowBringToFront_AndForceOS$1 = 1;
 const windowStore = () => window.SteamUIStore?.WindowStore ?? CompatUI?.Router?.WindowStore;
@@ -43368,8 +44001,50 @@ const runWebHandoff = createWebHandoff({
         return left.length ? left.join("+") : "none";
     },
     bringForward: () => bringBigPictureForward(),
-    openWeb: openExternalWeb,
+    // 3.5.8 (in-game Walkthrough on a blank starfield): the page is watched; a spinner, then the page, else Core's fallback
+    // with Back (core3508Runtime.ts startWebWatch3508). B always gets out.
+    openWeb: url => { const ok = openExternalWeb(url); if (ok && runningApp$3() > 0)
+        watchWalkthroughPage(); return ok; },
 });
+const mainWindow$1 = () => { try {
+    return window.SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance;
+}
+catch {
+    return undefined;
+} };
+function watchWalkthroughPage() {
+    startWebWatch3508({
+        doc: () => { try {
+            return mainWindow$1()?.BrowserWindow?.document;
+        }
+        catch {
+            return undefined;
+        } },
+        route: () => mainPath(window),
+        front: () => { try {
+            return mainWindow$1()?.BrowserWindow?.document?.hasFocus?.() === true;
+        }
+        catch {
+            return false;
+        } },
+        locale: () => { try {
+            return String(window.navigator?.language ?? "en");
+        }
+        catch {
+            return "en";
+        } },
+        now: () => Date.now(),
+        every: (run, ms) => setInterval(run, ms), stop: handle => clearInterval(handle),
+        back: () => { const id = runningApp$3(); try {
+            if (id > 0)
+                CompatUI.Navigation?.Navigate?.(`/library/app/${id}`);
+            else
+                CompatUI.Navigation?.NavigateBack?.();
+        }
+        catch { /* Steam's own. */ } },
+        log: log$3,
+    }, "Walkthrough");
+}
 function webHandoff(url, what, overlay, instance) {
     handoffInstance = instance;
     // 3.5.2 (item 6): never while an automatic snapshot is being taken.
@@ -43435,6 +44110,8 @@ function installCoreInGame(locale) {
     const handOff = createSettingsHandoff({
         running: runningApp$3, now: () => Date.now(), defer: (run, ms) => { setTimeout(run, ms); }, log: log$3,
         bringForward: path => bringBigPictureForward(path),
+        // 3.5.8 (Tour safety): never while the UI Tour runs (its end navigation landed here on 15 Dec 20:17:06).
+        held: () => handoffHeld3508({ tourRunning: tourRunning(Date.now()) }),
     });
     const stop = installInGame({
         store: windowStore,
@@ -43946,6 +44623,11 @@ const inGameTourControl3426 = {
         catch {
             return false;
         } })) : [];
+        let scroller;
+        const scrollerFor = () => { if (!scroller) {
+            const first = items()[0];
+            scroller = first ? menuScrollerOf3508(first, menu?.parentElement ?? menu) : undefined;
+        } return scroller; };
         return walkMenuDown({
             items, focused: () => focusedNode(doc), press: target => pressButton(target, INGAME_DIR_DOWN), wait: pause, label: nodeLabel,
             focusFirst: row => { takeSteamFocus(row, "nav"); },
@@ -43969,15 +44651,18 @@ const inGameTourControl3426 = {
                     return "bigpicture";
                 return node ? nodeLabel(node) : "none";
             },
+            // 3.5.8: the box that really scrolls the rows (core3508Runtime.ts menuScrollerOf3508), else the menu itself.
             area: () => { try {
-                const r = menu.getBoundingClientRect();
+                const box = scrollerFor() ?? menu;
+                const r = box.getBoundingClientRect();
                 return menuVisibleSpan({ top: r.top, bottom: r.bottom }, Number(doc.defaultView?.innerHeight) || 0);
             }
             catch {
                 return undefined;
             } },
             scroll: () => { try {
-                return { top: Number(menu.scrollTop) || 0, overflow: Number(menu.scrollHeight) > Number(menu.clientHeight) + 1 };
+                const box = scrollerFor() ?? menu;
+                return { top: Number(box.scrollTop) || 0, overflow: Number(box.scrollHeight) > Number(box.clientHeight) + 1 };
             }
             catch {
                 return { top: 0, overflow: false };
@@ -44022,6 +44707,44 @@ const inGameTourControl3426 = {
             catch { /* Diagnostics only. */ }
         }
         return seen;
+    },
+    // 3.5.8 (in-game bug 1): the real Walkthrough hand-off for the running game, watched until the page held (loaded) or
+    // Core's fallback showed, at most `maxMs`. The tour captures it and the backend measures that it is not a blank screen.
+    async walkthroughLive(maxMs = 15000) {
+        const id = runningApp$3();
+        const app = (() => { try {
+            return id ? window.appStore?.GetAppOverviewByAppID?.(id) ?? { appid: id } : undefined;
+        }
+        catch {
+            return undefined;
+        } })();
+        const raw = String(app?.display_name ?? "").trim();
+        const name = app && isShortcutApp$1(app) ? walkthroughGameName(raw) : raw;
+        if (!name)
+            return { state: "no game", route: mainPath(window), ms: 0 };
+        const started = Date.now();
+        webHandoff(walkthroughUrl(name), "Walkthrough (tour)", true);
+        let state = "none";
+        while (Date.now() - started < maxMs) {
+            await pause(250);
+            state = webWatchState3508();
+            if (state === "loaded" || state === "fallback")
+                break;
+        }
+        if (state === "loaded")
+            await pause(1500);
+        return { state, route: mainPath(window), ms: Date.now() - started };
+    },
+    // Back from the page (or the fallback) to the running game's page in Big Picture, Steam's own navigation.
+    webBack() {
+        const id = runningApp$3();
+        try {
+            if (id > 0)
+                CompatUI.Navigation?.Navigate?.(`/library/app/${id}`);
+            else
+                CompatUI.Navigation?.NavigateBack?.();
+        }
+        catch { /* Steam's own. */ }
     },
 };
 const inGameTourControl = {
@@ -44257,6 +44980,10 @@ function installInGameLayout(popups, patcher, locale) {
     };
     const timer = setInterval(() => {
         const app = runningApp$3();
+        // 3.5.8 (the SoulCalibur III freeze): nothing in a closing game's overlay windows once Exit Game was chosen.
+        const exit = globalThis[EXIT_CHOSEN_KEY_3508];
+        if (exitQuiet3508({ exitAt: exit?.at, exitApp: exit?.app, now: Date.now(), app }))
+            return;
         let entries = [];
         if (app) {
             try {
@@ -44333,6 +45060,10 @@ function installInGameLayout(popups, patcher, locale) {
         catch { /* The next look. */ }
         try {
             watchQam3428(app);
+        }
+        catch { /* The next look. */ }
+        try {
+            watchMenus3508(app);
         }
         catch { /* The next look. */ }
     }, INGAME_LAYOUT_MS);
@@ -44432,18 +45163,46 @@ function installInGameLayout(popups, patcher, locale) {
             catch { /* Gone. */ } unguard(); });
         }
     };
-    return () => { clearInterval(timer); for (const doc of touched) {
-        clearInGame(doc);
-        try {
-            stopQuickControls(doc);
+    // ---- 3.5.8 (in-game bug 2): each overlay Steam menu document follows its focus (the rows below the fold scroll in) ----
+    const menuWatch = new Map();
+    const watchMenus3508 = (app) => {
+        const docs = app ? menuDocEntries().filter(entry => entry.role === "overlay").map(entry => entry.doc) : [];
+        for (const [doc, stop] of menuWatch)
+            if (!docs.includes(doc)) {
+                try {
+                    stop();
+                }
+                catch { /* Gone. */ }
+                menuWatch.delete(doc);
+            }
+        for (const doc of docs)
+            if (!menuWatch.has(doc))
+                menuWatch.set(doc, watchMenuScroll3508(doc, () => inGameSelectors().menu));
+    };
+    return () => {
+        clearInterval(timer);
+        for (const doc of touched) {
+            clearInGame(doc);
+            try {
+                stopQuickControls(doc);
+            }
+            catch { /* Gone. */ }
         }
-        catch { /* Gone. */ }
-    } for (const stop of qamWatch.values()) {
-        try {
-            stop();
+        for (const stop of qamWatch.values()) {
+            try {
+                stop();
+            }
+            catch { /* Gone. */ }
         }
-        catch { /* Gone. */ }
-    } qamWatch.clear(); };
+        qamWatch.clear();
+        for (const stop of menuWatch.values()) {
+            try {
+                stop();
+            }
+            catch { /* Gone. */ }
+        }
+        menuWatch.clear();
+    };
 }
 // 3.4.28 (BA6/BC3): Quick Access's parts in the overlay (its Menu, rail, and each tab's pane).
 function qamSelectors3428() {
@@ -44971,93 +45730,6 @@ function installEternalKit2(host, deps = {}) {
         }
         catch { /* Gone with the window. */ }
     };
-}
-
-// Eternal Core 3.3.13: back from Steam's controller configurator, the controller drives Big Picture again.
-//
-// TV (3.3.12, the Michael Jackson: The Experience ROM page): the play bar's controller icon opens Steam's configurator
-// (route /app/<id>/controllerconfigurator/...); after editing and backing out, no element had the gamepad focus, and only
-// moving the mouse brought the cursor back. Moving the mouse makes Steam set its navigation source again, which Core's
-// controller-prompt pin (coreInputPrompts.ts) turns back into the controller: the focus itself was intact, but Steam
-// had not handed the controller back to Big Picture. Steam pairs the configurator with SteamClient.Input
-// .ForceConfiguratorFocus(true) and its deactivation can lose the matching false (steamConfiguratorReturn.ts covers that
-// only after a game exits); with no game running nothing released it.
-//
-// So, when the route leaves the configurator and no game runs (a running game's configurator is the overlay's, handled
-// by Steam and steamConfiguratorReturn.ts), Core: releases the configurator focus (ForceConfiguratorFocus(false), Steam's
-// own deactivation call), focuses Big Picture's window, and sets the navigation source to the last controller (the same
-// value Core's prompt pin uses), then notes it (coreNotes.ts: "[Core] back from the controller configurator: ..."). It
-// runs once per return; the route is read every 400 ms, and nothing is done while it does not change.
-const CONFIGURATOR_ROUTE = /\/controller-?configurator(\/|$)/i;
-// Whether leaving `previous` for `next` is a return from Steam's configurator Core should finish.
-function configuratorReturned(previous, next, gameRunning) {
-    return !gameRunning && CONFIGURATOR_ROUTE.test(String(previous ?? "")) && !CONFIGURATOR_ROUTE.test(String(next ?? ""));
-}
-function read$3(run) { try {
-    return run();
-}
-catch {
-    return undefined;
-} }
-function mainPath(host) {
-    const main = read$3(() => host?.SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance);
-    return String(read$3(() => main?.m_history?.location?.pathname) ?? read$3(() => main?.BrowserWindow?.location?.pathname) ?? "");
-}
-// The steps of a return, each guarded; answers which ones ran (for the note and the tests).
-function finishConfiguratorReturn(host) {
-    const done = [];
-    const input = read$3(() => host?.SteamClient?.Input);
-    if (typeof input?.ForceConfiguratorFocus === "function") {
-        try {
-            input.ForceConfiguratorFocus(false);
-            done.push("configurator focus released");
-        }
-        catch { /* Steam's own. */ }
-    }
-    const main = read$3(() => host?.SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance);
-    const view = read$3(() => main?.BrowserWindow ?? main?.m_BrowserWindow);
-    if (typeof view?.focus === "function") {
-        try {
-            view.focus();
-            done.push("Big Picture focused");
-        }
-        catch { /* Not focusable. */ }
-    }
-    const controller = read$3(() => host?.GamepadNavTree?.m_context?.m_controller ?? host?.FocusNavController);
-    const source = read$3(() => controller?.m_navigationSource);
-    const value = read$3(() => source?.m_currentValue);
-    if (value && typeof source?.Set === "function" && Number.isInteger(value.nActiveGamepadIndex) && value.nActiveGamepadIndex < 0
-        && Number.isInteger(value.nLastActiveGamepadIndex) && value.nLastActiveGamepadIndex >= 0) {
-        // A keyboard or mouse source: Core's prompt pin (when installed) turns it into the last controller's.
-        try {
-            source.Set({ ...value });
-            done.push("navigation source set again");
-        }
-        catch { /* Next input does it. */ }
-    }
-    return done;
-}
-function installConfiguratorReturn(host, note, every = 400) {
-    let previous = mainPath(host);
-    const timer = host.setInterval(() => {
-        const next = mainPath(host);
-        if (next === previous)
-            return;
-        const running = Number(read$3(() => host?.SteamUIStore?.MainRunningAppID) ?? 0) > 0;
-        const returned = configuratorReturned(previous, next, running);
-        previous = next;
-        if (!returned)
-            return;
-        // After Steam's own route change has settled.
-        host.setTimeout(() => {
-            const done = finishConfiguratorReturn(host);
-            try {
-                note(`[Core] back from the controller configurator: ${done.length ? done.join(", ") : "nothing to do"}`);
-            }
-            catch { /* Diagnostics only. */ }
-        }, 250);
-    }, every);
-    return () => host.clearInterval(timer);
 }
 
 // Eternal Core 3.4.20 (QUEUE-3.4.15 X1, X2, X18): the words of the restructured Settings group (Streaming, the page
@@ -55163,7 +55835,19 @@ function tourHdrState() { return hdrTourState(choice$1, state$2, false); }
 function showSwatch(docs) {
     hideSwatch();
     const list = (Array.isArray(docs) ? docs : []).filter(doc => doc?.body && doc.defaultView);
-    const doc = list.find(d => /^MainMenu_/.test(String(d.title ?? ""))) ?? list.find(d => /^SP Overlay/.test(String(d.title ?? "")));
+    // 3.5.8 (item 2): the overlay's own menu window, never Big Picture's MainMenu behind the game (core3508.ts).
+    const index = swatchDocIndex3508(list.map(d => ({ title: (() => { try {
+            return d.title;
+        }
+        catch {
+            return "";
+        } })(), focused: (() => { try {
+            return d.hasFocus?.() === true;
+        }
+        catch {
+            return false;
+        } })() })));
+    const doc = index >= 0 ? list[index] : undefined;
     if (!doc)
         return false;
     try {
@@ -56794,6 +57478,22 @@ function inGameTourDeps() {
         ...(typeof control.perfOverlayMode === "function" ? { perfOverlayMode: (level) => control.perfOverlayMode(level) } : {}),
         // 3.5.7 (HDR palette): Core's crimson swatch in the overlay's Steam menu window (core3507HdrRuntime.ts).
         ...(typeof control.docs === "function" ? { crimsonSwatch: { show: () => showSwatch(control.docs() ?? []), hide: () => hideSwatch() } } : {}),
+        // 3.5.8 (in-game bug 1): the real Walkthrough, watched, and the way back.
+        ...(typeof control.walkthroughLive === "function" ? { walkthroughLive: () => control.walkthroughLive(), webBack: () => control.webBack() } : {}),
+        // 3.5.8 (Tour safety): the pass closes the game it launched with Steam's own Exit Game (the patched TerminateApp tells
+        // the agent, as when the user chooses Exit Game, gameExit.ts).
+        exitGame: appid => {
+            const apps = window.SteamClient?.Apps;
+            if (typeof apps?.TerminateApp !== "function")
+                return false;
+            try {
+                apps.TerminateApp(String(appid), false);
+                return true;
+            }
+            catch {
+                return false;
+            }
+        },
     };
 }
 async function startUiTour(locale, resumeRun, options) {
@@ -79899,6 +80599,55 @@ function installStandaloneQam(hook, options, isVisible) {
         }
     };
 }
+function installDecky4Qam(hook, options, isVisible) {
+    if (!hook || Array.isArray(hook.tabs) || typeof hook.add !== "function" || typeof hook.removeById !== "function")
+        return null;
+    const modern = hook;
+    const entries = [{ id: TAB_ID, core: true, title: options.title ?? "Core", content: options.content, icon: options.icon },
+        ...(options.extraTabs ?? []).filter(extra => Number.isSafeInteger(extra.id) && extra.id !== TAB_ID)
+            .map(extra => ({ id: extra.id, core: false, title: extra.title ?? extra.name, content: extra.content, icon: extra.icon }))];
+    let shown = [];
+    let stopped = false;
+    const removeAll = () => {
+        for (const id of shown.splice(0)) {
+            try {
+                modern.removeById(id);
+            }
+            catch { /* Already gone. */ }
+        }
+    };
+    const refresh = () => {
+        if (stopped)
+            return;
+        const wanted = entries.filter(entry => !entry.core || isVisible()).map(entry => entry.id);
+        if (wanted.length === shown.length && wanted.every((id, index) => shown[index] === id))
+            return;
+        // Re-added in Core's order (add appends), so a shown-again Core tab is back before Jarvis's and Home's.
+        removeAll();
+        for (const entry of entries) {
+            if (!wanted.includes(entry.id))
+                continue;
+            try {
+                modern.add({ id: entry.id, title: entry.title, content: entry.content, icon: entry.icon });
+                shown.push(entry.id);
+            }
+            catch { /* This tab stays out; the others still go in. */ }
+        }
+        try {
+            window[Symbol.for("core.qam.rail")] = { keys: shown.map(String), at: Date.now(), decky4: true };
+        }
+        catch { /* Tour only. */ }
+    };
+    refresh();
+    if (!shown.includes(TAB_ID) && isVisible()) {
+        removeAll();
+        return null;
+    }
+    return {
+        refresh, refreshInventory: () => { },
+        stop() { stopped = true; removeAll(); },
+    };
+}
 function initPlayhubQam(options) {
     const host = window;
     host[INSTANCE$1]?.();
@@ -79978,7 +80727,7 @@ function initPlayhubQam(options) {
             boundHook = hook;
         }
         if (!shortcutsActive && hook && !standalone)
-            standalone = installStandaloneQam(hook, options, () => visible);
+            standalone = installStandaloneQam(hook, options, () => visible) ?? installDecky4Qam(hook, options, () => visible);
         standalone?.refreshInventory();
         publish$2({ visible, available: !!standalone, pending: false });
     };
@@ -102361,7 +103110,14 @@ var index = definePlugin(() => {
         steam: () => window.SteamClient,
         title: appId => String(window.appStore?.GetAppOverviewByAppID?.(appId)?.display_name ?? ""),
         lifetime: (appId, running, title) => call("core_game_lifetime", appId, running, title),
-        exitChosen: () => call("core_game_exit_chosen"),
+        // 3.5.8 (the SoulCalibur III freeze): Core's in-game loop stands still while the game closes (core3508.ts exitQuiet3508).
+        exitChosen: () => {
+            try {
+                globalThis[EXIT_CHOSEN_KEY_3508] = { at: Date.now(), app: Number(window.SteamUIStore?.MainRunningAppID ?? 0) || 0 };
+            }
+            catch { /* The loop runs as before. */ }
+            return call("core_game_exit_chosen");
+        },
     }));
     const coreRepairTileTimer = window.setTimeout(() => {
         void ensureCoreRepairTile({
