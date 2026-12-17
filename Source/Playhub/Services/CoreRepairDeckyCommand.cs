@@ -12,7 +12,9 @@ namespace Playhub.Services;
 /// </summary>
 public static class CoreRepairDeckyCommand
 {
-    public static async Task RunAsync(Guid requestId)
+    // line (3.5.8): the Steam update's Decky swap names the Eternal-Gauntlet line (3 or 4) to put in place
+    // (Playhub.exe decky-update <id> <line>); without it, the usual Update Decky for this Steam.
+    public static async Task RunAsync(Guid requestId, int? line = null)
     {
         var folder = Path.Combine(AppPaths.LocalDataRoot, "CoreRepair");
         Directory.CreateDirectory(folder);
@@ -20,7 +22,8 @@ public static class CoreRepairDeckyCommand
         object result;
         try
         {
-            var message = await new DeckyInstallerService().InstallOrUpdateLatestAsync();
+            var installer = new DeckyInstallerService();
+            var message = line is int major ? await installer.InstallGauntletLineAsync(major) : await installer.InstallOrUpdateLatestAsync();
             result = new { ok = true, message };
         }
         catch (Exception error)

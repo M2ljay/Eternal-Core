@@ -68,10 +68,21 @@ public sealed class DeckyInstallerService
     public Task<string> InstallLatestConsoleAsync() => InstallWindowsReleaseAsync(console: true);
     public Task<string> InstallReleaseAsync(DeckyWindowsRelease release) => InstallWindowsReleaseAsync(release.Tag);
 
+    /// <summary>
+    /// Eternal Core 3.5.8: the Steam update's Decky swap (docs/eternal/STEAM-UPDATES.md). Installs the bundled
+    /// Eternal-Gauntlet line <paramref name="major"/> whatever the Steam on disk says: the agent runs it with Steam
+    /// closed, for the client Steam is about to update to (and back to the old line on a rollback). No upstream
+    /// fallback: a line that is not bundled, or does not verify, fails the swap and the update does not start.
+    /// </summary>
+    public Task<string> InstallGauntletLineAsync(int major) =>
+        major is GauntletLine.WebpackMajor or GauntletLine.ModulesMajor
+            ? RunDesktopOperationAsync(() => InstallWindowsReleaseCoreAsync(null, null, false, major))
+            : throw new ArgumentOutOfRangeException(nameof(major));
+
     private Task<string> InstallWindowsReleaseAsync(string? tag = null, bool? console = null, bool reinstall = false) =>
         RunDesktopOperationAsync(() => InstallWindowsReleaseCoreAsync(tag, console, reinstall));
 
-    private async Task<string> InstallWindowsReleaseCoreAsync(string? tag, bool? console, bool reinstall)
+    private async Task<string> InstallWindowsReleaseCoreAsync(string? tag, bool? console, bool reinstall, int? forcedLine = null)
     {
         // Decky 3 needs webpack Steam, Decky 4 the ES-module client: refuse a wrong pair before
         // anything is downloaded or stopped (docs/eternal/DECKY-4.md).
@@ -81,13 +92,15 @@ public sealed class DeckyInstallerService
         // Eternal Core Mark IV: Install and Update take the bundled Eternal-Gauntlet line that matches this Steam
         // (docs/eternal/GAUNTLET.md). A release the user picked by tag, or a Core without a usable Gauntlet build,
         // keeps the upstream path below unchanged (online release, else the bundled official 3.3.1).
-        var gauntlet = tag is null ? SelectGauntlet(steam.Kind) : null;
+        var gauntlet = tag is null ? SelectGauntlet(steam.Kind, forcedLine) : null;
+        if (forcedLine is int wanted && gauntlet is null)
+            throw new InvalidOperationException($"Eternal-Gauntlet {wanted}.x is not bundled or does not verify; Decky is unchanged.");
         var release = gauntlet?.Line.Release ?? await _releases.GetAsync(tag).ConfigureAwait(false);
         PairingLog(steam.Kind == SteamUiKind.Unknown
             ? $"Decky {release.Summary.Tag}: Steam's client could not be checked ({steam.Detail}); installing as before."
             : $"Decky {release.Summary.Tag}: Steam client {steam.Kind} ({steam.Detail}).");
         if (gauntlet?.Choice.Manual == true)
-            PairingLog($"Decky {release.Summary.Tag}: chosen by the manual override; the Steam pairing check is skipped.");
+            PairingLog($"Decky {release.Summary.Tag}: chosen by {gauntlet.Value.Choice.Reason}; the Steam pairing check is skipped.");
         else DeckyWindowsReleaseClient.RequireSteamPairing(release.Summary, steam.Kind);
         var assets = release.Assets;
         var services = ServicesDir;
@@ -171,13 +184,16 @@ public sealed class DeckyInstallerService
 
     // The bundled Gauntlet line for this Steam: the manual override (gaming.deckyLine), else steamui\index.html and the
     // running Steam (GauntletLine.Choose). Null, logged, when that line is not bundled or does not verify.
-    private (BundledGauntletRelease.Line Line, GauntletLineChoice Choice)? SelectGauntlet(SteamUiKind running)
+    // forcedLine (3.5.8): the Steam update's Decky swap names the line itself (InstallGauntletLineAsync).
+    private (BundledGauntletRelease.Line Line, GauntletLineChoice Choice)? SelectGauntlet(SteamUiKind running, int? forcedLine = null)
     {
         try
         {
             var manual = GauntletLine.ReadOverride();
             var (file, detail) = GauntletLine.ReadSteamUi(FindSteamPath());
-            var choice = GauntletLine.Choose(manual, file, running);
+            var choice = forcedLine is int forced
+                ? new GauntletLineChoice(forced, $"the Steam update's Decky swap (the {forced}.x line, for the client Steam is moving to or back to)", Manual: true)
+                : GauntletLine.Choose(manual, file, running);
             var line = _releases.Gauntlet.Get(choice.Major, RuntimeInformation.OSArchitecture, out var problem);
             PairingLog(line is null
                 ? $"Eternal-Gauntlet {choice.Major}.x wanted ({choice.Reason}; {detail}) but {problem}: Decky is installed as before."

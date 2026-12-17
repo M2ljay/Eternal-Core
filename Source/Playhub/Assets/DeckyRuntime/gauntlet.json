@@ -16,8 +16,8 @@
       "major": 4,
       "client": "modules",
       "branch": "eternal/main",
-      "commit": "cd5ee6bd4e72bae342682d0512299560c439316f",
-      "version": "4.0.0-pre1+eternal.6",
+      "commit": "1cacecd45f7ed18e2932eea9d23bbeaf75b71877",
+      "version": "4.0.0+eternal.7",
       "folder": "Gauntlet-4"
     }
   ]

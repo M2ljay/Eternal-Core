@@ -8,8 +8,8 @@ fork of Decky Loader, GPLv2) instead of upstream Decky 3.3.1. Gauntlet's own not
 
 | Line | Branch | Pinned version | For |
 | ---- | ------ | -------------- | --- |
-| 3.x | `eternal/v3` | `3.3.1+eternal.5` (`5d3b138`) | today's webpack Steam |
-| 4.x | `eternal/main` | `4.0.0-pre1+eternal.6` (`cd5ee6b`) | the ES-module Steam (beta, Steam Frame) |
+| 3.x | `eternal/v3` | `3.3.1+eternal.5` (`5d3b138`) | the webpack Steam (stable up to client 1797451042) |
+| 4.x | `eternal/main` | `4.0.0+eternal.7` (`1cacecd`, on upstream Decky Loader 4.0.0) | the ES-module Steam: stable from client 1797451042 (December 2026), the beta, the Steam Frame |
 
 The pins live in `Source/Playhub/Assets/DeckyRuntime/gauntlet.json` (repository, branch, full commit, version, folder).
 To move a line, change its commit and version together; `MarkIII.Tests` checks the file against the pairing rule.
@@ -42,6 +42,14 @@ binds the folder to the setup, and the app checks every byte against the manifes
 as before. A line that is present but does not verify stops the build. So a failed CI step never ships a Core without
 a loader.
 
+For the ES-module client that fallback only helps online: Install/Update Decky without a usable Gauntlet 4 takes
+upstream's latest stable release from GitHub (since December 2026 that is v4.0.0, which publishes `PluginLoader-win.exe`
+and `PluginLoader-win-noconsole.exe` like 3.3.1, checked against GitHub's SHA-256 digests), and the pairing guard accepts
+it on the new client. Offline, only the bundled upstream 3.3.1 is there, and the guard refuses it on the new client, so
+Decky is left as it is. Core does not bundle upstream 4.0.0 (3.5.8): the Steam update's Decky swap only uses a bundled
+Gauntlet line, so without Gauntlet 4 the gate keeps a Gauntlet 3 PC on its webpack client (postponed, "known
+incompatible") instead of updating it into a Steam its Decky cannot load.
+
 ## Which line a PC gets
 
 `Shared/GauntletLine.cs`, pure and tested (`MarkIII.Tests`, `GauntletLineTests.cs`):
@@ -53,7 +61,7 @@ a loader.
    **not yet confirmed on a real client**.
 3. The running Steam (`SteamClientKindProbe`, `typeof window.webpackChunksteamui`). When it and the file disagree, the
    running Steam wins.
-4. Nothing known: 3.x (today's stable Steam).
+4. Nothing known: 3.x (the webpack client, which most PCs ran until stable moved to ES modules).
 
 Every choice is logged with its reason (the app's `Diag` log: `Eternal-Gauntlet 3.3.1+eternal.3 (5db23b0) for this
 Steam: steamui\index.html: webpack ...`). With the override, the install guard's pairing check is skipped (logged);
@@ -70,6 +78,11 @@ otherwise it still refuses a wrong pair.
   watch (`MarkIIIHost.CheckGauntletLine`). If Core installed Gauntlet (`core-decky.json` says so) and the line no
   longer matches, it runs Core Repair's *Update Decky* job, never during a game, a Steam update or another job, and once
   per installed line, wanted line and Steam version. An upstream or hand-installed Decky is never swapped by itself.
+- **With a Steam update** (3.5.8): when the pending client is the other kind (from `SteamCompatibility.json`) and Core
+  bundles the line for it, the Steam update job swaps the line itself, with Steam closed, after the client backup and
+  before Steam starts and updates; the update gate judges that line, not the installed one, and a rollback restores the
+  client and then the old line. See [STEAM-UPDATES.md](STEAM-UPDATES.md), "The Decky swap". The round check above
+  remains the backstop for every other client change.
 - **Moving an existing PC to Gauntlet** is not automatic: run *Update Decky* once (desktop or Core Repair).
 - **Installed version:** PyInstaller loaders have no version resource; the agent's Steam update gate now reads the
   version from `core-decky.json` when the exe has none.
@@ -103,7 +116,8 @@ error and the count. Information only, no button.
 1. Stable Steam: Update Decky in the desktop app. `Diag` names Gauntlet 3.x and the reason; `core-decky.json` says
    `gauntlet`, 3; Decky loads and Core's tab shows. Decky's settings show no update section, no developer toggles and no
    store button.
-2. `steamui\index.html` on stable: confirm it has no `type="module"` script (and, on the beta, that it has one).
+2. `steamui\index.html`: confirm it has no `type="module"` script on the webpack client (1794536281) and has one after the
+   update to 1797451042 (the marker is still unconfirmed on a real client).
 3. Beta client: switch Steam to the beta through Core, let the agent swap (agent log "Eternal-Gauntlet: ... Swapping"),
    Decky 4 loads; back to stable swaps back.
 4. Override: set *Decky version Core installs* to Decky 4 on stable, Update Decky: the log says the pairing check was

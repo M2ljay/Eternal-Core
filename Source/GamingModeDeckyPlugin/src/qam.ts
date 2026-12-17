@@ -172,6 +172,46 @@ export function installStandaloneQam(hook: Hook, options: PlayhubQamOptions, isV
   };
 }
 
+// 3.5.8 (Decky Loader 4.0.0, Eternal-Gauntlet 4.0.0+eternal.7): the tabs hook keeps its tabs in a private state and renders
+// them through a React wrapper bound once at start, so there is no `tabs` array to read and no `render(tabs, visible)` to
+// wrap; installStandaloneQam refuses such a hook. Core's tabs (Core's, then the extras: Jarvis, Home) then go in through
+// the hook's public add/removeById, which Decky 3 and 4 both offer, in Core's order after Steam's and Decky's own. What the
+// render wrapper adds on Decky 3 (Core's tab first on the rail, the layout's plugin shortcuts, Decky's own tab hidden) is
+// not available here; Decky's tab stays, so the plugins are never out of reach. Never throws: a hook that refuses an add
+// leaves Quick Access as Decky drew it.
+type ModernHook = { add(tab: { id: number; title: ReactNode; content: ReactNode; icon: ReactNode }): unknown; removeById(id: number): unknown };
+export function installDecky4Qam(hook: any, options: PlayhubQamOptions, isVisible: () => boolean) {
+  if (!hook || Array.isArray(hook.tabs) || typeof hook.add !== "function" || typeof hook.removeById !== "function") return null;
+  const modern = hook as ModernHook;
+  const entries = [{ id: TAB_ID, core: true, title: options.title ?? "Core", content: options.content, icon: options.icon },
+    ...(options.extraTabs ?? []).filter(extra => Number.isSafeInteger(extra.id) && extra.id !== TAB_ID)
+      .map(extra => ({ id: extra.id, core: false, title: extra.title ?? extra.name, content: extra.content, icon: extra.icon }))];
+  let shown: number[] = [];
+  let stopped = false;
+  const removeAll = () => {
+    for (const id of shown.splice(0)) { try { modern.removeById(id); } catch { /* Already gone. */ } }
+  };
+  const refresh = () => {
+    if (stopped) return;
+    const wanted = entries.filter(entry => !entry.core || isVisible()).map(entry => entry.id);
+    if (wanted.length === shown.length && wanted.every((id, index) => shown[index] === id)) return;
+    // Re-added in Core's order (add appends), so a shown-again Core tab is back before Jarvis's and Home's.
+    removeAll();
+    for (const entry of entries) {
+      if (!wanted.includes(entry.id)) continue;
+      try { modern.add({ id: entry.id, title: entry.title, content: entry.content, icon: entry.icon }); shown.push(entry.id); }
+      catch { /* This tab stays out; the others still go in. */ }
+    }
+    try { (window as any)[Symbol.for("core.qam.rail")] = { keys: shown.map(String), at: Date.now(), decky4: true }; } catch { /* Tour only. */ }
+  };
+  refresh();
+  if (!shown.includes(TAB_ID) && isVisible()) { removeAll(); return null; }
+  return {
+    refresh, refreshInventory: () => {},
+    stop() { stopped = true; removeAll(); },
+  };
+}
+
 export function initPlayhubQam(options: PlayhubQamOptions): () => void {
   const host = window as any;
   host[INSTANCE]?.();
@@ -182,7 +222,7 @@ export function initPlayhubQam(options: PlayhubQamOptions): () => void {
   let unregister: (() => void) | undefined;
   let unregisterExtras: Array<() => void> = [];
   let unsubscribe: (() => void) | undefined;
-  let standalone: ReturnType<typeof installStandaloneQam> = null;
+  let standalone: { refresh(): void; refreshInventory(): void; stop(): void } | null = null;
   let boundHook: Hook | undefined;
   const sync = () => {
     if (!bridge) return;
@@ -224,7 +264,7 @@ export function initPlayhubQam(options: PlayhubQamOptions): () => void {
     if (bridge) return;
     const hook: Hook | undefined = host.__TABS_HOOK_INSTANCE;
     if (boundHook !== hook || shortcutsActive) { standalone?.stop(); standalone = null; boundHook = hook; }
-    if (!shortcutsActive && hook && !standalone) standalone = installStandaloneQam(hook, options, () => visible);
+    if (!shortcutsActive && hook && !standalone) standalone = installStandaloneQam(hook, options, () => visible) ?? installDecky4Qam(hook, options, () => visible);
     standalone?.refreshInventory();
     publish({ visible, available: !!standalone, pending: false });
   };

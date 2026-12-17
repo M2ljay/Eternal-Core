@@ -202,9 +202,11 @@ public partial class App : Application
         // Mark III: Core Repair's "Update Decky", started headless by the Gaming Mode agent.
         if (parsed.Count > 0 && string.Equals(parsed[0], "decky-update", StringComparison.OrdinalIgnoreCase))
         {
-            if (parsed.Count == 2 && Guid.TryParseExact(parsed[1], "N", out var deckyRequest))
+            // 3.5.8: "decky-update <id> 3|4", the Steam update's Decky swap to a named Eternal-Gauntlet line.
+            int? deckyLine = parsed.Count == 3 && parsed[2] is "3" or "4" ? parsed[2][0] - '0' : null;
+            if ((parsed.Count == 2 || deckyLine is not null) && Guid.TryParseExact(parsed[1], "N", out var deckyRequest))
             {
-                try { await CoreRepairDeckyCommand.RunAsync(deckyRequest); }
+                try { await CoreRepairDeckyCommand.RunAsync(deckyRequest, deckyLine); }
                 catch (Exception error) { Diag.Crash("Core Repair Decky update receipt", error); }
             }
             return true;

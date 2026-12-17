@@ -533,13 +533,47 @@ internal sealed partial class MarkIIIHost : IDisposable
 	{
 		(bool installed, Version? decky) = InstalledDecky();
 		SteamClientKindReading steam = installed ? await SteamKindAsync(freshProbe).ConfigureAwait(false) : new(SteamUiKind.Unknown, "Decky not installed");
-		SteamGateVerdict gate = SteamReleaseGate.Evaluate(Compatibility.Value, installed, decky, state.InstalledVersion ?? SteamVersion(), steam.Kind, state.PendingVersion);
+		// 3.5.8: with a Decky swap planned, the gate judges the line the update will run with.
+		SteamUpdateDeckyPlan plan = DeckyPlan(state);
+		SteamGateVerdict gate = SteamReleaseGate.Evaluate(Compatibility.Value, installed, decky, state.InstalledVersion ?? SteamVersion(), steam.Kind, state.PendingVersion, plan.Paired);
 		_logger.Info($"Steam update gate: {gate.Result} ({gate.Reason}). Installed Decky {(installed ? decky?.ToString() ?? "unknown version" : "none")}, "
-			+ $"bundled {Compatibility.Value?.BundledDecky ?? "unknown"}, Steam {state.InstalledVersion ?? "unknown"} running {steam.Kind} ({steam.Detail}), pending {state.PendingVersion ?? "unknown"}.");
+			+ $"bundled {Compatibility.Value?.BundledDecky ?? "unknown"}, Steam {state.InstalledVersion ?? "unknown"} running {steam.Kind} ({steam.Detail}), pending {state.PendingVersion ?? "unknown"}. "
+			+ $"Decky with the update: {plan.Reason}.");
 		return gate;
 	}
 
-	private string Fingerprint(SteamHoldState state) => SteamReleaseGate.Fingerprint(Compatibility.Value, InstalledDecky().Version, state.PendingVersion);
+	private string Fingerprint(SteamHoldState state) =>
+		SteamReleaseGate.Fingerprint(Compatibility.Value, InstalledDecky().Version, state.PendingVersion, DeckyPlan(state).Version);
+
+	// 3.5.8: what a Steam update to the pending client does with Decky (GauntletLine.PlanForSteamUpdate): swap Core's
+	// Gauntlet to the bundled line for the pending client's kind (from SteamCompatibility.json), or keep it.
+	private SteamUpdateDeckyPlan DeckyPlan(SteamHoldState state)
+	{
+		try
+		{
+			SteamUiKind pending = Compatibility.Value?.ClientForSteam(state.PendingVersion) ?? SteamUiKind.Unknown;
+			return GauntletLine.PlanForSteamUpdate(GauntletLine.ReadMarker(DeckyServicesFolder()), GauntletLine.ReadOverride(), pending, BundledGauntletVersion);
+		}
+		catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+		{
+			return SteamUpdateDeckyPlan.Keep($"the Decky plan could not be read ({error.GetType().Name})");
+		}
+	}
+
+	// The version of the Eternal-Gauntlet line Core bundles for a major (Assets\DeckyRuntime\Gauntlet-<major>\PACKAGE-MANIFEST.json
+	// beside the installed app), or null when it is not bundled. The app checks every byte against it before it installs.
+	private static string? BundledGauntletVersion(int major)
+	{
+		try
+		{
+			string? root = global::Playhub.Shared.CoreInstallLocation.FindInstalledRoot();
+			if (root is null) return null;
+			string manifest = Path.Combine(root, "Assets", "DeckyRuntime", GauntletPackage.FolderName(major), GauntletPackage.ManifestName);
+			if (!File.Exists(manifest) || new FileInfo(manifest).Length > 256 * 1024) return null;
+			return GauntletPackage.Parse(File.ReadAllText(manifest), major)?.Version;
+		}
+		catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return null; }
+	}
 
 	private int SoakDays() => SteamUpdateHoldPolicy.SoakDays(_store.LoadConfig().Gaming.SteamUpdateSoakDays);
 
@@ -655,6 +689,11 @@ internal sealed partial class MarkIIIHost : IDisposable
 	{
 		SteamHoldState before = SteamUpdateHoldPolicy.Load(_holdPath);
 		string fingerprint = Fingerprint(before);
+		// 3.5.8: an update to the other client kind swaps Core's Gauntlet line with it (the gate judged that line). Not for
+		// the channel switch (afterBackup): its target client is not the pending one; the line check swaps after it.
+		SteamUpdateDeckyPlan plan = verifyOnly || afterBackup is not null ? SteamUpdateDeckyPlan.Keep("not an update") : DeckyPlan(before);
+		SteamDeckySwap? decky = plan.Swaps ? new SteamDeckySwap(plan.SwapFrom!.Value, plan.SwapTo!.Value, SwapDeckyLineAsync) : null;
+		if (!verifyOnly && afterBackup is null) _logger.Info($"Steam update: Decky with the update: {plan.Reason}.");
 		SteamUpdateResult result;
 		_coreUpdatingSteam = true;
 		try
@@ -662,7 +701,7 @@ internal sealed partial class MarkIIIHost : IDisposable
 			using (_manager.BeginSteamMaintenance())
 				result = verifyOnly
 					? await SteamUpdateJob.VerifyAsync(_steamHost, Expectations(null), cancellation).ConfigureAwait(false)
-					: await SteamUpdateJob.RunAsync(_steamHost, cancellation, afterBackup).ConfigureAwait(false);
+					: await SteamUpdateJob.RunAsync(_steamHost, cancellation, afterBackup, decky).ConfigureAwait(false);
 		}
 		finally { _coreUpdatingSteam = false; }
 		string? version = SteamVersion();
@@ -682,8 +721,47 @@ internal sealed partial class MarkIIIHost : IDisposable
 				Notice(key);
 				return (key, result.Smoke.Detail);
 			case SteamUpdateOutcome.NotWhilePlaying: return ("repair.notWhilePlaying", null);
+			case SteamUpdateOutcome.DeckySwapFailed:
+				// Steam was never updated (the hold stayed); the soak, the gate and the next night decide again.
+				return ("repair.failed", "Decky could not be prepared for the new Steam; Steam was not updated");
 			default: return ("repair.failed", result.Outcome.ToString());
 		}
+	}
+
+	// 3.5.8: the Steam update's Decky swap: Core's app puts the bundled Gauntlet line in place (Playhub.exe decky-update
+	// <id> <major>), with Steam closed. True only when the app says it did and core-decky.json names that line.
+	private async Task<bool> SwapDeckyLineAsync(int major, CancellationToken cancellation)
+	{
+		(bool ok, string? message) = await RunAppDeckyUpdateAsync(major, cancellation).ConfigureAwait(false);
+		InstalledDeckyMarker? now = GauntletLine.ReadMarker(DeckyServicesFolder());
+		bool placed = ok && now is { Source: GauntletLine.GauntletSource } && now.Major == major;
+		_logger.Info($"Steam update: Decky swap to Eternal-Gauntlet {major}.x {(placed ? "done (" + now!.Version + ")" : "failed")}{(message is null ? "" : " (" + message + ")")}.");
+		return placed;
+	}
+
+	// Core's app runs its verified Decky installer headless and leaves a receipt: Update Decky for this Steam (line
+	// null), or one named Gauntlet line (the Steam update's swap).
+	private static async Task<(bool Ok, string? Message)> RunAppDeckyUpdateAsync(int? line, CancellationToken cancellation)
+	{
+		string? exe = FindCoreAppExe();
+		if (exe is null) return (false, "Core app not found");
+		Guid request = Guid.NewGuid();
+		string receipt = Path.Combine(global::Playhub.Services.AppPaths.LocalDataRoot, "CoreRepair", request.ToString("N") + ".json");
+		string arguments = "decky-update " + request.ToString("N") + (line is int major ? " " + major.ToString(System.Globalization.CultureInfo.InvariantCulture) : "");
+		using (Process.Start(new ProcessStartInfo(exe, arguments) { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Path.GetDirectoryName(exe)! })) { }
+		DateTime giveUp = DateTime.UtcNow.AddMinutes(6);
+		while (!File.Exists(receipt) && DateTime.UtcNow < giveUp) await Task.Delay(1000, cancellation).ConfigureAwait(false);
+		if (!File.Exists(receipt)) return (false, "Decky update timed out");
+		bool ok = false; string? message = null;
+		try
+		{
+			using JsonDocument document = JsonDocument.Parse(File.ReadAllText(receipt));
+			ok = document.RootElement.TryGetProperty("ok", out JsonElement okValue) && okValue.ValueKind == JsonValueKind.True;
+			message = document.RootElement.TryGetProperty("message", out JsonElement text) && text.ValueKind == JsonValueKind.String ? text.GetString() : null;
+		}
+		catch (JsonException) { message = "the receipt could not be read"; }
+		finally { try { File.Delete(receipt); } catch { } }
+		return (ok, message);
 	}
 
 	// ---------- Core Repair actions (one at a time) ----------
@@ -756,23 +834,8 @@ internal sealed partial class MarkIIIHost : IDisposable
 			case "update-decky":
 			{
 				Stage("updating-decky");
-				string? exe = FindCoreAppExe();
-				if (exe is null) return ("repair.failed", "Core app not found");
-				Guid request = Guid.NewGuid();
-				string receipt = Path.Combine(global::Playhub.Services.AppPaths.LocalDataRoot, "CoreRepair", request.ToString("N") + ".json");
 				DateTimeOffset since = DateTimeOffset.Now;
-				using (Process.Start(new ProcessStartInfo(exe, "decky-update " + request.ToString("N")) { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Path.GetDirectoryName(exe)! })) { }
-				DateTime giveUp = DateTime.UtcNow.AddMinutes(6);
-				while (!File.Exists(receipt) && DateTime.UtcNow < giveUp) await Task.Delay(1000).ConfigureAwait(false);
-				if (!File.Exists(receipt)) return ("repair.failed", "Decky update timed out");
-				bool ok = false; string? message = null;
-				try
-				{
-					using JsonDocument document = JsonDocument.Parse(File.ReadAllText(receipt));
-					ok = document.RootElement.TryGetProperty("ok", out JsonElement okValue) && okValue.ValueKind == JsonValueKind.True;
-					message = document.RootElement.TryGetProperty("message", out JsonElement text) && text.ValueKind == JsonValueKind.String ? text.GetString() : null;
-				}
-				finally { try { File.Delete(receipt); } catch { } }
+				(bool ok, string? message) = await RunAppDeckyUpdateAsync(null, cancellation).ConfigureAwait(false);
 				if (!ok) return ("repair.failed", message ?? "Decky update failed");
 				return (await WaitForHeartbeatAsync(since, TimeSpan.FromMinutes(2), cancellation).ConfigureAwait(false) ? "repair.fixed" : "repair.stillBroken", null);
 			}

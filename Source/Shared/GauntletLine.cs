@@ -11,8 +11,9 @@ namespace Playhub.Shared;
 
 // Eternal Core Mark IV: Core bundles Eternal-Gauntlet (M2ljay/Eternal-Gauntlet, the owner's Decky Loader fork, GPLv2)
 // in two lines, and picks the one that matches the Steam client (docs/eternal/GAUNTLET.md):
-// - 3.x (branch eternal/v3) finds Steam's internals through webpack: today's stable Steam;
-// - 4.x (branch eternal/main) loads only Steam's ES modules: the beta and the Steam Frame.
+// - 3.x (branch eternal/v3) finds Steam's internals through webpack: stable Steam up to the 2026 ES-module switch;
+// - 4.x (branch eternal/main) loads only Steam's ES modules: stable from client 1797451042 (December 2026), the beta and the
+//   Steam Frame.
 // Gauntlet's ETERNAL.md says how the clients differ on disk: the ES-module client's <Steam>\steamui\index.html loads
 // <script type="module">. That marker has not been confirmed on a real client yet, so the choice below also weighs the
 // live CEF probe (SteamClientKindProbe), logs why, and a manual override (gaming.deckyLine in
@@ -207,6 +208,37 @@ public static class GauntletLine
 		return !string.Equals(attemptKey, lastAttempt, StringComparison.Ordinal);
 	}
 
+	// 3.5.8: the Decky a Steam update will run with (docs/eternal/STEAM-UPDATES.md, "The Decky swap"). When the pending
+	// client is the other kind than the installed Gauntlet's line, and Core bundles the line for the pending kind, the
+	// update job swaps Decky to that line after the backup and before Steam starts, so the gate judges that line, not
+	// the installed one. No swap (the installed Decky is judged as before) when: the pending kind is unknown; the
+	// installed Decky is not a Gauntlet Core installed (upstream, the user's own, none); the manual override
+	// (gaming.deckyLine) is set, since the user chose the line; the line already matches; or the wanted line is not
+	// bundled or not valid. bundledVersion: the version of the bundled line for a major (its PACKAGE-MANIFEST.json), or
+	// null when that line is not bundled.
+	public static SteamUpdateDeckyPlan PlanForSteamUpdate(InstalledDeckyMarker? installed, GauntletLineOverride manual, SteamUiKind pending,
+		Func<int, string?> bundledVersion)
+	{
+		if (pending == SteamUiKind.Unknown) return SteamUpdateDeckyPlan.Keep("the pending client's kind is not known");
+		if (installed is null || installed.Source != GauntletSource) return SteamUpdateDeckyPlan.Keep("the installed Decky is not an Eternal-Gauntlet Core installed");
+		if (manual != GauntletLineOverride.Auto) return SteamUpdateDeckyPlan.Keep($"the manual override (deckyLine = {OverrideText(manual)}) chooses the line");
+		int wanted = MajorFor(pending);
+		if (installed.Major == wanted) return SteamUpdateDeckyPlan.Keep($"Eternal-Gauntlet {installed.Version} already matches the pending {Name(pending)} client");
+		string? version = bundledVersion(wanted);
+		if (version is null || !DeckySteamPairing.TryParseDeckyVersion(version, out Version parsed) || parsed.Major != wanted)
+			return SteamUpdateDeckyPlan.Keep($"the pending client is {Name(pending)} but Eternal-Gauntlet {wanted}.x is not bundled");
+		return new(installed.Major, wanted, version, parsed,
+			$"the pending client is {Name(pending)}: Eternal-Gauntlet {installed.Version} is swapped for the bundled {version} with the update");
+	}
+
 	private static string? Text(JsonElement element, string name) =>
 		element.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+}
+
+// What a Steam update does with Decky: keep it (SwapTo null), or swap the installed Gauntlet line (SwapFrom) for the
+// bundled line SwapTo (version Version, parsed as Paired for the gate) before Steam starts, and back on a rollback.
+public sealed record SteamUpdateDeckyPlan(int? SwapFrom, int? SwapTo, string? Version, Version? Paired, string Reason)
+{
+	public bool Swaps => SwapFrom is not null && SwapTo is not null;
+	public static SteamUpdateDeckyPlan Keep(string reason) => new(null, null, null, null, reason);
 }

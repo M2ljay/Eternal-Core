@@ -53,6 +53,40 @@ in Eternal-Gauntlet's `ETERNAL.md` (the fork's local repository; it is not on Gi
   new (Decky's own). Decky 4 connects to its backend before Steam finishes starting, so backend calls can come
   earlier.
 
+## Decky 4.0.0 (stable) for plugins: what changed since 4.0.0-pre1
+
+3.5.8 bundles Gauntlet `4.0.0+eternal.7` (upstream v4.0.0, commit `374ac9b`, the same as v4.0.0-pre2) because stable
+Steam moved to the ES-module client with 1797451042 (Vonn, 17 December 2026). Read from upstream's diff
+`v4.0.0-pre1..v4.0.0` in Eternal-Gauntlet's frontend:
+
+- **Tabs patching API** (upstream `9c5801d`). `TabsHook` no longer has a public `tabs` array or a
+  `render(existingTabs, visible)` method that plugins can wrap: the tabs live in a private `DeckyQAMState`, and the QAM
+  renderer's patch wraps Steam's tree in a context provider and a component (`DeckyQAMWrapper`, bound once at start),
+  which adds Decky's tabs while it renders. New public methods: `add`, `removeById` (as before), `addPatch(tab, patch)` and
+  `removePatch` (a patch maps one tab's `{ key, title, tab, panel }`). `@decky/api` 1.2.0 asks for loader API version 3,
+  which hands the plugin `tabsHook`; versions 1 and 2 keep working.
+- **`@decky/ui` 5.0.4** (from 5.0.2) is the `DFL` global the loader provides; Core's plugin still builds against 4.x and
+  uses the loader's at run time.
+- The `event X has no listeners` warning is gone (no behaviour change).
+
+What that means here:
+
+- **Core's Quick Access tabs (Core, Jarvis, Home).** `qam.ts` `installStandaloneQam` wraps `tabsHook.render` and reads
+  `tabsHook.tabs`, so on 4.0.0 it refuses the hook and Core's tabs would be missing. 3.5.8 adds `installDecky4Qam`: on a
+  hook without a `tabs` array it registers Core's tabs through `add`/`removeById` (Core's visibility setting adds and
+  removes Core's tab, in Core's order). Lost on 4.0.0 until a port to `addPatch`: Core's tab first on the rail (they follow
+  Steam's and Decky's own), the layout runtime's plugin shortcuts, and hiding Decky's own tab (it stays, so the plugins
+  are reachable). Tests: `tests/qam.test.mjs` ("Decky 4.0 ..."). Not checked on a PC.
+- **Still on the old shape, soft:** `deckyNativeTabPreference.ts` and `onboardingIntegration.tsx` read `tabsHook.tabs` for
+  the Shortcuts bridge's tab ids (no array: Core's own ids, as without Shortcuts); `deckyHostStandalone.ts` and
+  `qamLayoutRuntime.ts` are only reached through the Decky 3 wrapper; `deckyHostProjection.tsx` patches the QAM renderer
+  itself and reads the tabs in Steam's tree, where Decky 4.0.0 adds its own tabs one component later, so the Decky tab
+  projection may not find Decky's tab views (it reports a projection fault and leaves the native tab). To check on a PC.
+- **The forks** (not in this tree): any plugin that reads `tabsHook.tabs`, wraps `tabsHook.render`, or walks the QAM
+  tree for Decky's tab objects breaks the same way on 4.0.0; plugins that only `definePlugin` a QAM panel, `routerHook`,
+  `callable` and `toaster` are unaffected by these changes. The Collector, Awesome Mix, Forge, Assemble and Armory are
+  to be grepped for `tabsHook`, `__TABS_HOOK_INSTANCE`, `findModuleChild` and minified export names before Vonn's PC moves.
+
 ## Core's plugin on both loaders
 
 Every Steam lookup in `Source/GamingModeDeckyPlugin` and the route it takes on each loader. "Soft" means what the
@@ -105,11 +139,12 @@ Plugins (before anything else):
 
 Loader (Eternal-Gauntlet):
 
-- [ ] Merge the stable `v4.0.0` tag into `eternal/main`; the reconnect tests and the Windows flag test pass.
+- [x] Merge the stable `v4.0.0` tag into `eternal/main`; the reconnect tests and the Windows flag test pass
+      (`1cacecd`, `4.0.0+eternal.7`, pinned in 3.5.8).
 - [ ] Confirm the release carries `PluginLoader-win.exe` and `PluginLoader-win-noconsole.exe`, and that the console one
       opens a console (upstream's `bool("0")` bug; fixed on `eternal/main`).
-- [ ] Choose: ship upstream's official 4.0.0 (the plan below) or an Eternal-Gauntlet build (`4.0.0+eternal.1`, with
-      the reconnect patch), which needs its own provenance files and digests instead of the official ones.
+- [x] Choose: ship upstream's official 4.0.0 (the plan below) or an Eternal-Gauntlet build. Chosen: Gauntlet
+      (GAUNTLET.md); upstream 4.0.0 is not bundled, it is reached online only (GAUNTLET.md, "Fallback").
 
 Core: the release order below.
 
@@ -155,7 +190,9 @@ Core: the release order below.
 - **Keep both Decky packages for one Mark.** A Core that bundles only Decky 4 cannot reinstall Decky on a PC whose
   Steam is still webpack. Offer 4.x when the probe says ES modules and 3.3.1 when it says webpack.
 - Agent: after a Steam update moves the PC to the ES-module client, run "update-decky", so the swap from Decky 3 to 4
-  does not wait for the user to open Core Repair. (With the gate, this only happens through a manual override.)
+  does not wait for the user to open Core Repair. Done: since Mark IV the line check swaps after any client change, and
+  since 3.5.8 the Steam update job swaps Decky itself, before its smoke test ([STEAM-UPDATES.md](STEAM-UPDATES.md), "The
+  Decky swap").
 - Plugin: once every PC is on Decky 4, the webpack-only branches (the chunk read in `onboardingNative.tsx`, the
   `b3`/`rV` lookups, the `_1HhLUvHH6BZLIOyOE80TVh` clock class, `findModuleChild`'s Decky 3 path) can go. Keep the
   fallbacks until then.

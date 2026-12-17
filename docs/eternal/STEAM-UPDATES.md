@@ -47,9 +47,17 @@ smoke test and rollback (rule 5).
   - `decky`: the Steam client kind (`webpack` or `modules`) each Decky version supports, by exact version (`"3.3.1"`)
     or by major (`"4"`). `MarkIII.Tests` checks each entry against the built-in rule;
   - `steamClients`: ranges of Steam client versions and their kind. A version that no range covers is "can't tell".
-    The shipped range covers every client built before 1 November 2026, well before the first ES-module beta (18
-    November 2026). **Extend a range only after checking that client on a real PC.**
-- the installed Decky (`PluginLoader.exe` product version; unreadable means the bundled one is assumed);
+    Two ranges ship. `webpack` covers every client built before 1 November 2026, well before the first ES-module beta
+    (18 November 2026). `modules` (3.5.8) starts at stable **1797451042** (built 16 December 2026 UTC): Vonn reported
+    on 17 December 2026 that this stable client requires Decky 4.0. It is open-ended (through 4102444799, the end of
+    2099), because Valve's move from webpack to ES modules is one-way: a later stable client is never webpack again, so
+    each new stable version is paired with Decky 4 without a Core release per Steam build. What still guards each one:
+    the soak, the smoke test and rollback, and the `file-disagrees` check (a running client inside the range that probes
+    as webpack makes the gate stop trusting the file). The clients between the two ranges (1793491200 to 1797451041,
+    Vonn's 1794536281 among them) stay "can't tell": none was checked. **Extend a range only after checking that client
+    on a real PC.**
+- the installed Decky (`PluginLoader.exe` product version, else `core-decky.json`; unreadable means the bundled one is
+  assumed), or, when the update will swap Decky (below), the line it swaps to;
 - the client-kind detection: `typeof window.webpackChunksteamui` in Steam's SharedJSContext over the CEF debug port
   (`SteamClientKindProbe`).
 
@@ -64,6 +72,38 @@ The answer, using the one compatibility rule `DeckySteamPairing.Judge` (shared w
 | `decky-unknown` | can't tell | The file does not know the installed Decky. |
 | `file-disagrees` | can't tell | The running client is not the kind the file lists for the installed version, so the file is not trusted. |
 | `no-compatibility-file` | can't tell | The embedded file is missing or broken. |
+
+### The Decky swap (3.5.8)
+
+The Decky generation must match the client (Decky 3 for webpack, Decky 4 for ES modules), so an update across that line
+takes Decky with it. `GauntletLine.PlanForSteamUpdate` decides, with the pending client's kind from the file:
+
+- Swap when the installed Decky is an Eternal-Gauntlet that Core installed (`core-decky.json` says `gauntlet`), the
+  manual override `gaming.deckyLine` is automatic, the pending client is the other kind than the installed line, and
+  Core bundles the line for the pending kind (its `Assets\DeckyRuntime\Gauntlet-<major>\PACKAGE-MANIFEST.json`).
+  The gate then judges that bundled line (`SteamReleaseGate.Evaluate`, `pairedDecky`): webpack to ES modules with
+  Gauntlet 4 bundled is `ok`.
+- Otherwise keep the installed Decky and judge it, as before: an ES-module client pending with no Gauntlet 4 bundled,
+  an upstream or hand-installed Decky 3, or an override to 3 gives `pending-unsupported` (postponed).
+
+In the job (`SteamUpdateJob.RunAsync`, the `decky` argument), the swap runs after the client backup, while Steam is
+closed, and before `steam.cfg` is lifted and Steam starts: the agent runs Core's app headless (`Playhub.exe
+decky-update <id> <major>`, `DeckyInstallerService.InstallGauntletLineAsync`: the verified installer, no upstream
+fallback, the pairing check skipped and logged) and checks that `core-decky.json` names that line. So the smoke test
+checks the new client with the Decky it needs.
+
+- The swap fails: the old line is installed again, Steam starts on the held client, nothing was updated
+  (`DeckySwapFailed`, Core Repair "failed").
+- The smoke test fails: Steam is stopped, the hold goes back, the client backup is restored, **then the old line is
+  installed again**, and only then Steam starts. If the old line cannot be put back, the rollback counts as failed
+  (Core Repair offers the rollback) and the agent's line check swaps it once Steam runs.
+- Steam does not start: the hold and the old line go back.
+- The retry fingerprint also names the line swapped to, so a Core with a newer Gauntlet build tries again.
+
+The beta switch (`switch-steam-channel`) does not swap in the job: its target is not the pending client. The agent's
+round check (`CheckGauntletLine`, [GAUNTLET.md](GAUNTLET.md)) swaps after it, as before.
+
+### Postponed
 
 If the gate says no or can't tell, the update is **postponed** and the gate is asked again every update night.
 Core Health shows a row **"Steam update: Postponed: \<reason\>"**. It is information at first, and turns amber
@@ -105,7 +145,11 @@ asks the gate first:
 - known incompatible: two confirmations (`confirm-incompatible`, then `confirm-incompatible-again`).
 
 Each confirmation is another press of the same button, within two minutes in the desktop app. The update uses the
-same backup, smoke test and rollback. A manual update ignores the soak and the "no retry" rule.
+same backup, Decky swap, smoke test and rollback. A manual update ignores the soak and the "no retry" rule: with the
+ES-module client pending and Gauntlet 4 bundled the gate passes, so "Update Steam now" starts at once, with no
+confirmation and without waiting out the 10 days (`SteamManualPolicy.Decide`, `MarkIII.Tests`). Without a known pending
+version the gate says "can't tell" and no swap is planned: the one-confirmation override then updates with the installed
+Decky, and the smoke test and rollback decide.
 
 ### 5. Unexpected update
 
@@ -133,3 +177,9 @@ reports the failure and leaves Steam running.
 - Whether `BootStrapperInhibitAll` holds on the 64-bit client. If the log shows "Steam updated from ... although its
   updates were blocked", it does not, and rule 5 is what protects the PC.
 - `window.DeckyPluginLoader.plugins` lists plugin names under Decky 3.3.1 (agent log: "smoke test expects: ...").
+- 3.5.8, the move to the ES-module client (Steam 1794536281 with Gauntlet 3.3.1+eternal.5, 1797451042 pending): "Update
+  Steam now" starts without a confirmation; the agent log shows "Decky with the update: the pending client is ES modules:
+  Eternal-Gauntlet 3.3.1+eternal.5 is swapped for the bundled 4.0.0+eternal.7", the job stages `BackingUp`,
+  `SwappingDecky`, `Updating`, `CheckingPlugins`; `core-decky.json` says 4 and Core's tab, Awesome Mix and The Collector
+  load under Decky 4. The same with a smoke test forced to fail (for example a plugin renamed): the log shows
+  `RollingBack`, `RestoringDecky`, Steam is back on 1794536281 and `core-decky.json` says 3 again.

@@ -92,6 +92,11 @@ static class DeckyTransitionTests
 		Check(shipped.ClientForSteam("1763083880") == SteamUiKind.Webpack, "a 2025 client is webpack");
 		Check(shipped.ClientForSteam("1795046400") == SteamUiKind.Unknown, "a client built after the cut-off: can't tell until the file says");
 		Check(shipped.ClientForSteam(null) == SteamUiKind.Unknown && shipped.ClientForSteam("beta") == SteamUiKind.Unknown, "no or odd version: can't tell");
+		// 3.5.8: stable Steam moved to the ES-module client with 1797451042 (Vonn, 17 December 2026).
+		Check(shipped.ClientForSteam("1797451042") == SteamUiKind.EsModules && shipped.ClientForSteam("1800000000") == SteamUiKind.EsModules,
+			"stable 1797451042 and every later client: ES modules");
+		Check(shipped.ClientForSteam("1794536281") == SteamUiKind.Unknown && shipped.ClientForSteam("1797451041") == SteamUiKind.Unknown
+			&& shipped.ClientForSteam("1793491199") == SteamUiKind.Webpack, "the unchecked clients between the two ranges stay can't tell");
 
 		const string sample = "{\"schema\":1,\"bundledDecky\":\"4.0.0\",\"decky\":{\"4.0.0\":\"modules\",\"3\":\"webpack\",\"x\":\"modules\",\"5\":\"other\"},"
 			+ "\"steamClients\":[{\"from\":\"0\",\"through\":\"100\",\"client\":\"webpack\"},{\"from\":\"200\",\"through\":\"300\",\"client\":\"modules\"},"
@@ -133,6 +138,32 @@ static class DeckyTransitionTests
 			&& SteamReleaseGate.Fingerprint(shipped, three, "200") != SteamReleaseGate.Fingerprint(shipped, new Version(3, 3, 2), "200")
 			&& SteamReleaseGate.Fingerprint(shipped, three, "200") != SteamReleaseGate.Fingerprint(four, three, "200"),
 			"the retry fingerprint changes with the pending version, the installed Decky and the compatibility file");
+
+		// 3.5.8: the gate with the Decky swap. Vonn's PC: Steam 1794536281 (webpack) with Gauntlet 3.3.1+eternal.5,
+		// 1797451042 (ES modules) pending.
+		{
+			var gauntlet3 = new InstalledDeckyMarker(GauntletLine.GauntletSource, 3, "3.3.1+eternal.5", null, "M2ljay/Eternal-Gauntlet");
+			SteamUiKind pending = shipped.ClientForSteam("1797451042");
+			var withFour = GauntletLine.PlanForSteamUpdate(gauntlet3, GauntletLineOverride.Auto, pending, major => major == 4 ? "4.0.0+eternal.7" : "3.3.1+eternal.5");
+			var gate = SteamReleaseGate.Evaluate(shipped, true, three, "1794536281", SteamUiKind.Webpack, "1797451042", withFour.Paired);
+			Check(withFour.Swaps && gate == new SteamGateVerdict(SteamGateResult.Pass, "ok"),
+				"webpack to ES modules with Gauntlet 4 bundled: the gate judges the swapped-in 4.x and passes");
+			Check(SteamManualPolicy.Decide(gate, 0) == SteamManualAnswer.Go, "\"Update Steam now\" then starts at once, without the soak or a confirmation");
+			var withoutFour = GauntletLine.PlanForSteamUpdate(gauntlet3, GauntletLineOverride.Auto, pending, major => major == 3 ? "3.3.1+eternal.5" : null);
+			Check(!withoutFour.Swaps && SteamReleaseGate.Evaluate(shipped, true, three, "1794536281", SteamUiKind.Webpack, "1797451042", withoutFour.Paired)
+				== new SteamGateVerdict(SteamGateResult.Incompatible, "pending-unsupported"),
+				"an ES-module client pending with no Gauntlet 4 bundled: the installed 3.x is judged, known incompatible");
+			var upstream = GauntletLine.PlanForSteamUpdate(gauntlet3 with { Source = GauntletLine.UpstreamSource }, GauntletLineOverride.Auto, pending, major => "4.0.0+eternal.7");
+			Check(SteamReleaseGate.Evaluate(shipped, true, three, "1794536281", SteamUiKind.Webpack, "1797451042", upstream.Paired).Result == SteamGateResult.Incompatible,
+				"an upstream Decky 3 is not swapped by the update: known incompatible");
+			var gap = GauntletLine.PlanForSteamUpdate(gauntlet3, GauntletLineOverride.Auto, shipped.ClientForSteam("1795000000"), major => "4.0.0+eternal.7");
+			Check(!gap.Swaps && SteamReleaseGate.Evaluate(shipped, true, three, "1794536281", SteamUiKind.Webpack, "1795000000", gap.Paired).Reason == "pending-unknown",
+				"a pending client the file does not know: no swap, can't tell");
+			Check(SteamReleaseGate.Fingerprint(shipped, three, "1797451042") == SteamReleaseGate.Fingerprint(shipped, three, "1797451042", null)
+				&& SteamReleaseGate.Fingerprint(shipped, three, "1797451042", "4.0.0+eternal.7") != SteamReleaseGate.Fingerprint(shipped, three, "1797451042")
+				&& SteamReleaseGate.Fingerprint(shipped, three, "1797451042", "4.0.0+eternal.7") != SteamReleaseGate.Fingerprint(shipped, three, "1797451042", "4.0.0+eternal.8"),
+				"the retry fingerprint is unchanged without a swap and changes with the bundled line the update swaps to");
+		}
 
 		// The agent embeds the file, and Core Health shows a postponement.
 		string? agentProject = FindUp("Source/GamingModeAgent/GamingMode.csproj");

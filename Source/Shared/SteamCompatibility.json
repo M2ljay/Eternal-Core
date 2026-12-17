@@ -13,6 +13,12 @@
       "through": "1793491199",
       "client": "webpack",
       "note": "Every client built before 1 November 2026 UTC, well before the first ES-module beta (18 November 2026)."
+    },
+    {
+      "from": "1797451042",
+      "through": "4102444799",
+      "client": "modules",
+      "note": "Stable 1797451042 (built 16 December 2026 UTC) and every later client: the ES-module client, which needs Decky 4. Vonn reported on 17 December 2026 that this stable client requires Decky 4.0. Open-ended (through 31 December 2099 UTC) because Valve's move from webpack to ES modules is one-way, so a later stable client is never webpack again; the gate pairs it with the bundled Gauntlet 4.x, the smoke test and rollback still guard each update, and a running client that probes as webpack inside this range makes the gate stop trusting the file (file-disagrees). The clients between 1793491200 and 1797451041 stay 'cannot tell': none of them was checked."
     }
   ]
 }

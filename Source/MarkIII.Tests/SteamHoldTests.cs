@@ -177,6 +177,36 @@ static class SteamHoldTests
 			var noStart = new FakeSteamHost { StartOk = false };
 			Check((await SteamUpdateJob.RunAsync(noStart, CancellationToken.None)).Outcome == SteamUpdateOutcome.SteamDidNotStart && noStart.Calls.Last() == "apply-hold", "Steam that does not start: the hold goes back");
 
+			// 3.5.8: the Decky swap rides with an update from webpack Steam to the ES-module client.
+			SteamDeckySwap Swap(FakeSteamHost host, params bool[] answers)
+			{
+				var queue = new Queue<bool>(answers);
+				return new(3, 4, (major, _) => { host.Calls.Add("decky-" + major); return Task.FromResult(queue.Count == 0 || queue.Dequeue()); });
+			}
+			var swapped = new FakeSteamHost();
+			Check((await SteamUpdateJob.RunAsync(swapped, CancellationToken.None, null, Swap(swapped))).Outcome == SteamUpdateOutcome.Updated
+				&& string.Join(",", swapped.Calls) == "expect,stop,backup,decky-4,remove-hold,start,smoke,apply-hold",
+				"webpack to ES modules: Gauntlet 4 goes in with Steam closed, after the backup, before the update and its smoke test");
+			var swapBroken = new FakeSteamHost { Smoke = new Queue<SmokeResult>(new[] { new SmokeResult(SmokeCheck.Plugins, "Core"), new SmokeResult(SmokeCheck.Plugins, "Core") }) };
+			var swapBrokenResult = await SteamUpdateJob.RunAsync(swapBroken, CancellationToken.None, null, Swap(swapBroken));
+			Check(swapBrokenResult.Outcome == SteamUpdateOutcome.RolledBack
+				&& string.Join(",", swapBroken.Calls) == "expect,stop,backup,decky-4,remove-hold,start,smoke,apply-hold,restart-plugins,smoke,stop,apply-hold,restore,decky-3,start",
+				"a failed update with the swap: the client is restored, then Gauntlet 3, before Steam starts again");
+			var swapRefused = new FakeSteamHost();
+			Check((await SteamUpdateJob.RunAsync(swapRefused, CancellationToken.None, null, Swap(swapRefused, false))).Outcome == SteamUpdateOutcome.DeckySwapFailed
+				&& string.Join(",", swapRefused.Calls) == "expect,stop,backup,decky-4,decky-3,start",
+				"a swap that fails: Gauntlet 3 is put back and Steam starts on the held client (the hold is never lifted)");
+			var swapThrows = new FakeSteamHost();
+			var throwing = new SteamDeckySwap(3, 4, (major, _) => { swapThrows.Calls.Add("decky-" + major); return major == 4 ? throw new IOException("x") : Task.FromResult(true); });
+			Check((await SteamUpdateJob.RunAsync(swapThrows, CancellationToken.None, null, throwing)).Outcome == SteamUpdateOutcome.DeckySwapFailed && !swapThrows.Calls.Contains("remove-hold"),
+				"a swap that throws counts as failed");
+			var deckyNotBack = new FakeSteamHost { Smoke = new Queue<SmokeResult>(new[] { new SmokeResult(SmokeCheck.BigPicture, null) }) };
+			Check((await SteamUpdateJob.RunAsync(deckyNotBack, CancellationToken.None, null, Swap(deckyNotBack, true, false))).Outcome == SteamUpdateOutcome.RollbackFailed
+				&& deckyNotBack.Calls.Last() == "start", "Gauntlet 3 that cannot be put back: the rollback is reported as failed, Steam still starts");
+			var swapNoStart = new FakeSteamHost { StartOk = false };
+			Check((await SteamUpdateJob.RunAsync(swapNoStart, CancellationToken.None, null, Swap(swapNoStart))).Outcome == SteamUpdateOutcome.SteamDidNotStart
+				&& swapNoStart.Calls.TakeLast(2).SequenceEqual(new[] { "apply-hold", "decky-3" }), "Steam that does not start after the swap: the hold and Gauntlet 3 go back");
+
 			var verified = new FakeSteamHost();
 			Check((await SteamUpdateJob.VerifyAsync(verified, verified.Expected, CancellationToken.None)).Outcome == SteamUpdateOutcome.Updated
 				&& string.Join(",", verified.Calls) == "smoke", "unexpected update that works: only the smoke test");

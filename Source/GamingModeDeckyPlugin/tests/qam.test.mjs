@@ -366,7 +366,41 @@ test("a fault in our own render work detaches the hook instead of crashing Steam
   assert.equal(after.some((tab) => String(tab.key) === String(0x50484B)), false);
   stop();
 });
-
-
-
-
+// 3.5.8: Decky Loader 4.0.0 (Eternal-Gauntlet 4.0.0+eternal.7) keeps its tabs in a private state, renders them through a
+// React wrapper bound at start, and offers add/removeById (and the new addPatch) instead of a tabs array and render(tabs).
+class Decky4Hook {
+  #state = [{ id: 999 }];
+  calls = [];
+  add(tab) { this.calls.push(`add ${tab.id}`); this.#state.push(tab); }
+  removeById(id) { this.calls.push(`remove ${id}`); this.#state = this.#state.filter(tab => tab.id !== id); }
+  addPatch() {}
+  removePatch() {}
+  ids() { return this.#state.map(tab => tab.id); }
+}
+test("Decky 4.0: Core's tabs go in through add/removeById, in Core's order, and follow the visibility setting", async () => {
+  const f = fixture();
+  const hook = new Decky4Hook();
+  f.host.__TABS_HOOK_INSTANCE = hook;
+  const extras = [{ id: 0x4A5256, name: "Jarvis", content: {}, icon: {} }, { id: 0x484F4D, name: "Home", content: {}, icon: {} }];
+  const stop = f.api.initPlayhubQam({ ...options, extraTabs: extras });
+  assert.deepEqual(hook.ids(), [999, 0x50484B, 0x4A5256, 0x484F4D], "Decky's own tab stays; Core's, Jarvis's and Home's follow it");
+  assert.equal(f.api.getPlayhubQamState().available, true);
+  await f.api.setPlayhubQamVisible(false);
+  assert.deepEqual(hook.ids(), [999, 0x4A5256, 0x484F4D], "Core's tab hidden, the extras stay");
+  await f.api.setPlayhubQamVisible(true);
+  assert.deepEqual(hook.ids(), [999, 0x50484B, 0x4A5256, 0x484F4D], "shown again in Core's order");
+  const before = hook.calls.length;
+  f.host.dispatchEvent(new Event("shortcuts:qam-bridge-changed"));
+  assert.equal(hook.calls.length, before, "a reconcile with nothing changed adds nothing");
+  stop();
+  assert.deepEqual(hook.ids(), [999], "stop leaves Decky's tabs as they were");
+});
+test("Decky 4.0 path: never taken for a Decky 3 hook, and a refusing hook leaves Quick Access alone", () => {
+  const f = fixture();
+  assert.equal(f.api.installDecky4Qam(f.hook, options, () => true), null, "a hook with a tabs array is Decky 3's: the render wrapper path");
+  const refusing = new Decky4Hook();
+  refusing.add = () => { throw new Error("no"); };
+  assert.equal(f.api.installDecky4Qam(refusing, options, () => true), null);
+  assert.deepEqual(refusing.ids(), [999]);
+  assert.equal(f.api.installDecky4Qam({}, options, () => true), null, "an unknown hook is left alone");
+});

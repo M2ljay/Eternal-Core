@@ -31,7 +31,9 @@ namespace GamingMode.Services;
 //    Picture, Decky's loader, every plugin that loaded before, Core's own plugin). A failure rolls
 //    back to the backup, holds again and raises a Core notice naming the check. A failed update is
 //    not retried until the compatibility file, the bundled or installed Decky, or the pending
-//    version changes (the fingerprint).
+//    version changes (the fingerprint). 3.5.8: when the pending client is the other kind than Core's
+//    installed Gauntlet line and Core bundles the line for it, the job swaps Decky to that line after
+//    the backup and before Steam starts (the gate judges that line), and a rollback puts the old line back.
 // 4. "Update Steam now" (desktop app, Quick Access, Core Repair) uses the same safety net. It may
 //    override "can't tell" with one confirmation; "known incompatible" needs a second one.
 // 5. An update that happened despite the block runs the same smoke test, with rollback.
@@ -79,12 +81,15 @@ internal static class SteamReleaseGate
 {
 	// deckyInstalled false: no plugin layer to break. installedDecky null: Decky present but its version
 	// unreadable, so the bundled one is assumed. runningClient: what the CEF probe saw in the running Steam.
+	// pairedDecky (3.5.8): the Decky the update will run with when the job swaps the Gauntlet line before Steam starts
+	// (GauntletLine.PlanForSteamUpdate); it is judged instead of the installed one. Null: no swap, the installed Decky.
 	internal static SteamGateVerdict Evaluate(SteamCompatibility? compatibility, bool deckyInstalled, Version? installedDecky,
-		string? installedSteam, SteamUiKind runningClient, string? pendingSteam)
+		string? installedSteam, SteamUiKind runningClient, string? pendingSteam, Version? pairedDecky = null)
 	{
 		if (!deckyInstalled) return new(SteamGateResult.Pass, "no-decky");
 		if (compatibility is null) return new(SteamGateResult.CantTell, "no-compatibility-file");
-		SteamUiKind decky = installedDecky is not null ? compatibility.ClientForDecky(installedDecky) : compatibility.BundledDeckyClient;
+		Version? judged = pairedDecky ?? installedDecky;
+		SteamUiKind decky = judged is not null ? compatibility.ClientForDecky(judged) : compatibility.BundledDeckyClient;
 		if (decky == SteamUiKind.Unknown) return new(SteamGateResult.CantTell, "decky-unknown");
 		// The detection checks the file: if the running client is not what the file says this version
 		// is, the file cannot be trusted for the pending one either.
@@ -100,9 +105,12 @@ internal static class SteamReleaseGate
 	}
 
 	// A failed update is retried only once one of these changes: the compatibility file (which names the
-	// bundled Decky), the installed Decky, or the pending Steam version.
-	internal static string Fingerprint(SteamCompatibility? compatibility, Version? installedDecky, string? pendingSteam) =>
-		$"{compatibility?.Fingerprint ?? "none"}|{installedDecky?.ToString() ?? "none"}|{pendingSteam ?? "none"}";
+	// bundled Decky), the installed Decky, or the pending Steam version; with a planned Decky swap (3.5.8), also the
+	// bundled line it swaps to (a Core with a newer Gauntlet build tries again). Without a swap the text is as before,
+	// so a failure stored by an older Core keeps waiting.
+	internal static string Fingerprint(SteamCompatibility? compatibility, Version? installedDecky, string? pendingSteam, string? pairedDecky = null) =>
+		$"{compatibility?.Fingerprint ?? "none"}|{installedDecky?.ToString() ?? "none"}|{pendingSteam ?? "none"}"
+		+ (string.IsNullOrEmpty(pairedDecky) ? "" : "|swap " + pairedDecky);
 }
 
 // ---------- manual "Update Steam now" ----------
@@ -374,9 +382,14 @@ internal static class SmokeTestPolicy
 
 // ---------- the update, verify and rollback jobs ----------
 
-internal enum SteamUpdateStage { Checking, ClosingSteam, BackingUp, Updating, CheckingPlugins, RestartingPlugins, RollingBack, Finished }
+internal enum SteamUpdateStage { Checking, ClosingSteam, BackingUp, Updating, CheckingPlugins, RestartingPlugins, RollingBack, Finished, SwappingDecky, RestoringDecky }
 
-internal enum SteamUpdateOutcome { Updated, RolledBack, RollbackFailed, NotWhilePlaying, SteamWouldNotClose, BackupFailed, SteamDidNotStart }
+internal enum SteamUpdateOutcome { Updated, RolledBack, RollbackFailed, NotWhilePlaying, SteamWouldNotClose, BackupFailed, SteamDidNotStart, DeckySwapFailed }
+
+// 3.5.8: the Decky swap that rides with a Steam update (GauntletLine.PlanForSteamUpdate). Install puts the bundled
+// Gauntlet line of that major in place through the app's verified installer (stop Decky, swap both loaders, start it,
+// its own rollback if the new one does not start) and answers whether it did; it never throws to the job.
+internal sealed record SteamDeckySwap(int FromMajor, int ToMajor, Func<int, CancellationToken, Task<bool>> Install);
 
 internal readonly record struct SteamUpdateResult(SteamUpdateOutcome Outcome, SmokeResult Smoke);
 
@@ -408,7 +421,12 @@ internal static class SteamUpdateJob
 
 	// 3.3.13: afterBackup runs once the client is backed up and before Steam starts (the client beta switch writes
 	// Steam's channel file there); false stops the job and Steam starts again as it was.
-	internal static async Task<SteamUpdateResult> RunAsync(ISteamUpdateHost host, CancellationToken cancellation, Func<bool>? afterBackup = null)
+	// 3.5.8: decky, when the pending client is the other kind than the installed Gauntlet line: Decky is swapped to the
+	// bundled line for the new client while Steam is closed (after the backup, before Steam starts and updates), so the
+	// smoke test checks the new Steam with the Decky it needs. A swap that fails puts the old line back and starts Steam
+	// unchanged (the hold was never lifted). A rollback restores the client and then the old line, before Steam starts.
+	internal static async Task<SteamUpdateResult> RunAsync(ISteamUpdateHost host, CancellationToken cancellation, Func<bool>? afterBackup = null,
+		SteamDeckySwap? decky = null)
 	{
 		host.Stage(SteamUpdateStage.Checking);
 		if (host.GameRunning()) return new(SteamUpdateOutcome.NotWhilePlaying, SmokeResult.Passed);
@@ -431,6 +449,19 @@ internal static class SteamUpdateJob
 			await host.StartSteamAsync(cancellation).ConfigureAwait(false);
 			return new(SteamUpdateOutcome.BackupFailed, SmokeResult.Passed);
 		}
+		if (decky is not null)
+		{
+			host.Stage(SteamUpdateStage.SwappingDecky);
+			if (!await InstallLineAsync(decky, decky.ToMajor, cancellation).ConfigureAwait(false))
+			{
+				// The installer rolls itself back; putting the old line back once more is the belt to its braces.
+				host.Stage(SteamUpdateStage.RestoringDecky);
+				await InstallLineAsync(decky, decky.FromMajor, cancellation).ConfigureAwait(false);
+				await host.StartSteamAsync(cancellation).ConfigureAwait(false);
+				host.Stage(SteamUpdateStage.Finished);
+				return new(SteamUpdateOutcome.DeckySwapFailed, SmokeResult.Passed);
+			}
+		}
 		host.Stage(SteamUpdateStage.Updating);
 		host.RemoveHold();
 		DateTimeOffset started = host.Now();
@@ -440,6 +471,12 @@ internal static class SteamUpdateJob
 		if (!steamStarted)
 		{
 			host.ApplyHold();
+			// The client did not change: its old Decky line goes back too (the line check would swap it later otherwise).
+			if (decky is not null)
+			{
+				host.Stage(SteamUpdateStage.RestoringDecky);
+				await InstallLineAsync(decky, decky.FromMajor, cancellation).ConfigureAwait(false);
+			}
 			return new(SteamUpdateOutcome.SteamDidNotStart, SmokeResult.Passed);
 		}
 		host.Stage(SteamUpdateStage.CheckingPlugins);
@@ -449,8 +486,14 @@ internal static class SteamUpdateJob
 		host.ApplyHold();
 		smoke = await RetryOnceAsync(host, smoke, expected, cancellation).ConfigureAwait(false);
 		if (smoke.Ok) { host.Stage(SteamUpdateStage.Finished); return new(SteamUpdateOutcome.Updated, smoke); }
-		bool restored = await RestoreAsync(host, cancellation).ConfigureAwait(false);
+		bool restored = await RestoreAsync(host, cancellation, decky).ConfigureAwait(false);
 		return new(restored ? SteamUpdateOutcome.RolledBack : SteamUpdateOutcome.RollbackFailed, smoke);
+	}
+
+	private static async Task<bool> InstallLineAsync(SteamDeckySwap decky, int major, CancellationToken cancellation)
+	{
+		try { return await decky.Install(major, cancellation).ConfigureAwait(false); }
+		catch (Exception error) when (error is not OperationCanceledException) { return false; }
 	}
 
 	// Steam updated by itself despite the hold (version watch): the same smoke test, and the same
@@ -477,13 +520,21 @@ internal static class SteamUpdateJob
 		return await host.SmokeTestAsync(restarted, RecheckWindow, expected, cancellation).ConfigureAwait(false);
 	}
 
-	private static async Task<bool> RestoreAsync(ISteamUpdateHost host, CancellationToken cancellation)
+	private static async Task<bool> RestoreAsync(ISteamUpdateHost host, CancellationToken cancellation, SteamDeckySwap? decky = null)
 	{
 		host.Stage(SteamUpdateStage.RollingBack);
 		bool stopped = await host.StopSteamAsync(cancellation).ConfigureAwait(false);
 		// Hold first: a restored client must not update itself straight back.
 		host.ApplyHold();
 		bool restored = stopped && await host.RestoreNewestBackupAsync(cancellation).ConfigureAwait(false);
+		// 3.5.8: the old client gets its old Decky line back before it starts. Tried even when the client restore
+		// failed (a Decky that matches nothing is no better); a failure here counts as a failed rollback, and the
+		// agent's line check swaps the line again once Steam runs (CheckGauntletLine).
+		if (decky is not null)
+		{
+			host.Stage(SteamUpdateStage.RestoringDecky);
+			restored &= await InstallLineAsync(decky, decky.FromMajor, cancellation).ConfigureAwait(false);
+		}
 		await host.StartSteamAsync(cancellation).ConfigureAwait(false);
 		host.Stage(SteamUpdateStage.Finished);
 		return restored;

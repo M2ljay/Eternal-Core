@@ -90,6 +90,38 @@ static class GauntletLineTests
 		Check(GauntletPackage.Parse(Manifest(sourceName: "sources/other.zip"), 3) is null, "gauntlet package: the source archive must be the built commit's");
 		Check(GauntletPackage.Parse(Manifest(version: "4.0.0-pre1+eternal.4", major: 4).Replace("eternal/v3", "eternal/main"), 4) is { Major: 4, Tag: "v4.0.0-pre1+eternal.4" },
 			"gauntlet package: the 4.x line parses");
+		// 3.5.8: the stable 4.0.0 line has no pre-release part.
+		Check(GauntletPackage.Parse(Manifest(version: "4.0.0+eternal.7", major: 4).Replace("eternal/v3", "eternal/main"), 4, "4.0.0+eternal.7") is { Major: 4, Tag: "v4.0.0+eternal.7" } stable
+			&& DeckySteamPairing.TryParseDeckyVersion(stable.Tag, out Version stableTag) && stableTag == new Version(4, 0, 0)
+			&& DeckySteamPairing.RequiredClient(stableTag) == SteamUiKind.EsModules,
+			"gauntlet package: a 4.x version without -pre parses and pairs with the ES-module client");
+
+		// 3.5.8: the Decky a Steam update runs with (the swap planned with the update).
+		{
+			var three = new InstalledDeckyMarker(GauntletLine.GauntletSource, 3, "3.3.1+eternal.5", commit, "M2ljay/Eternal-Gauntlet");
+			string? Bundled4(int major) => major == 4 ? "4.0.0+eternal.7" : "3.3.1+eternal.5";
+			string? Only3(int major) => major == 3 ? "3.3.1+eternal.5" : null;
+			var plan = GauntletLine.PlanForSteamUpdate(three, GauntletLineOverride.Auto, SteamUiKind.EsModules, Bundled4);
+			Check(plan is { Swaps: true, SwapFrom: 3, SwapTo: 4, Version: "4.0.0+eternal.7" } && plan.Paired == new Version(4, 0, 0),
+				"steam update decky: Gauntlet 3 and an ES-module client pending: swap to the bundled 4.x");
+			Check(!GauntletLine.PlanForSteamUpdate(three, GauntletLineOverride.Auto, SteamUiKind.EsModules, Only3).Swaps
+				&& GauntletLine.PlanForSteamUpdate(three, GauntletLineOverride.Auto, SteamUiKind.EsModules, Only3).Paired is null,
+				"steam update decky: no 4.x bundled: no swap, the installed Decky is judged");
+			Check(!GauntletLine.PlanForSteamUpdate(three, GauntletLineOverride.Auto, SteamUiKind.Webpack, Bundled4).Swaps,
+				"steam update decky: the pending client matches the installed line: no swap");
+			Check(!GauntletLine.PlanForSteamUpdate(three, GauntletLineOverride.Auto, SteamUiKind.Unknown, Bundled4).Swaps,
+				"steam update decky: the pending client's kind unknown: no swap");
+			Check(!GauntletLine.PlanForSteamUpdate(three, GauntletLineOverride.Three, SteamUiKind.EsModules, Bundled4).Swaps
+				&& !GauntletLine.PlanForSteamUpdate(three, GauntletLineOverride.Four, SteamUiKind.EsModules, Bundled4).Swaps,
+				"steam update decky: the manual override chooses the line: no swap");
+			Check(!GauntletLine.PlanForSteamUpdate(three with { Source = GauntletLine.UpstreamSource }, GauntletLineOverride.Auto, SteamUiKind.EsModules, Bundled4).Swaps
+				&& !GauntletLine.PlanForSteamUpdate(null, GauntletLineOverride.Auto, SteamUiKind.EsModules, Bundled4).Swaps,
+				"steam update decky: never an upstream, hand-installed or missing Decky");
+			Check(!GauntletLine.PlanForSteamUpdate(three, GauntletLineOverride.Auto, SteamUiKind.EsModules, major => major == 4 ? "3.3.1+eternal.5" : null).Swaps,
+				"steam update decky: a bundled version of the wrong major is not used");
+			var back = GauntletLine.PlanForSteamUpdate(three with { Major = 4, Version = "4.0.0+eternal.7" }, GauntletLineOverride.Auto, SteamUiKind.Webpack, Bundled4);
+			Check(back is { SwapFrom: 4, SwapTo: 3 } && back.Paired == new Version(3, 3, 1), "steam update decky: Gauntlet 4 and a webpack client pending: swap to 3.x");
+		}
 
 		// The installed marker and the agent's swap rule.
 		var marker = new InstalledDeckyMarker(GauntletLine.GauntletSource, 3, "3.3.1+eternal.3", commit, "M2ljay/Eternal-Gauntlet");
